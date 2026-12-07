@@ -1,0 +1,41 @@
+<dialog id="specialTaskModal" class="sheet-dialog">
+    <form method="post" action="{{ path('app_special_task_create') }}" class="sheet">
+        <div class="sheet-handle"></div>
+        <h2>Nouvelle tâche ponctuelle</h2>
+        <label>Nom
+            <input name="name" required maxlength="255" placeholder="Ex : Jeter les encombrants">
+        </label>
+        <label>Notes (optionnel)
+            <input name="notes" maxlength="500" placeholder="Ex : appeler la mairie avant">
+        </label>
+        <label>Échéance (optionnel)
+            <input name="dueDate" type="date">
+        </label>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('add_special_task') }}">
+        <div class="sheet-actions">
+            <button type="button" class="btn btn-ghost" data-close-modal>Annuler</button>
+            <button type="submit" class="btn btn-primary">Ajouter</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="specialTaskEditModal" class="sheet-dialog">
+    <form method="post" action="" class="sheet" id="specialTaskEditForm">
+        <div class="sheet-handle"></div>
+        <h2>Modifier la tâche</h2>
+        <label>Nom
+            <input name="name" id="specialEditName" required maxlength="255">
+        </label>
+        <label>Notes (optionnel)
+            <input name="notes" id="specialEditNotes" maxlength="500">
+        </label>
+        <label>Échéance (optionnel)
+            <input name="dueDate" id="specialEditDue" type="date">
+        </label>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('update_special_task') }}">
+        <div class="sheet-actions">
+            <button type="button" class="btn btn-ghost" data-close-modal>Annuler</button>
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+    </form>
+</dialog>

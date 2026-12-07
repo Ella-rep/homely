@@ -15,8 +15,18 @@
             </span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </a>
+    {% elseif urgentSpecial %}
+        <a class="summary-cta" href="#special-title">
+            <span>
+                <span class="summary-cta-label">À faire en premier</span>
+                <span class="summary-cta-task">{{ urgentSpecial.label }} · Ponctuelle</span>
+            </span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
     {% endif %}
 </div>
+
+{% include 'home/_special_tasks.html.twig' %}
 
 {% if rooms|length == 0 %}
     <p class="empty-state">Aucune pièce pour l'instant.<br>Appuie sur + pour en créer une.</p>
@@ -36,6 +46,7 @@
         {% endfor %}
     </div>
 {% endif %}
+
 {% endblock %}
 
 {% block fab %}
@@ -82,4 +93,6 @@
         </div>
     </form>
 </dialog>
+
+{% include 'home/_special_task_modal.html.twig' %}
 {% endblock %}

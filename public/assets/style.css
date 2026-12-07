@@ -1515,3 +1515,11 @@ dialog.sheet-dialog::backdrop {
 .swatch:active .swatch-dot {
     transform: scale(0.94);
 }
+
+/* Tâches ponctuelles (accueil) */
+.special-section { margin: 0 0 28px; }
+.special-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.special-title { font-size: 1.05rem; margin: 0; }
+.special-add { padding: 6px 12px; }
+
+.special-notes { opacity: .8; }

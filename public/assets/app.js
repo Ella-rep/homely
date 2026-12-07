@@ -328,3 +328,17 @@
         });
     });
 })();
+
+(function () {
+    // Tâches ponctuelles : préremplit la modale de modification depuis le bouton crayon.
+    var form = document.getElementById('specialTaskEditForm');
+    if (!form) return;
+    document.querySelectorAll('[data-open-modal="specialTaskEditModal"]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            form.action = btn.getAttribute('data-update-url') || '';
+            document.getElementById('specialEditName').value = btn.getAttribute('data-task-name') || '';
+            document.getElementById('specialEditNotes').value = btn.getAttribute('data-task-notes') || '';
+            document.getElementById('specialEditDue').value = btn.getAttribute('data-task-due') || '';
+        });
+    });
+})();

@@ -1,5 +1,7 @@
 parameters:
-    app.version: '1.0.0'
+    # Chemin de composer.json, lu à l'exécution : la version affichée (footer, API) suit le champ "version".
+    env(COMPOSER_JSON): '%kernel.project_dir%/composer.json'
+    app.version: '%env(string:key:version:json:file:resolve:COMPOSER_JSON)%'
 
 services:
     _defaults:

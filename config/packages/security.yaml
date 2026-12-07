@@ -21,6 +21,11 @@ security:
                 check_path: app_login
                 enable_csrf: true
                 default_target_path: app_home
+            # Connexion gardée 1 semaine, même après redémarrage/rebuild du conteneur (cookie signé, indépendant des sessions PHP).
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 604800
+                always_remember_me: true
             logout:
                 path: app_logout
                 target: app_login
