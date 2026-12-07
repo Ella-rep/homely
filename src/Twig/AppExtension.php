@@ -3,6 +3,7 @@
 namespace App\Twig;
 
 use App\Entity\Foyer;
+use App\Repository\ShoppingItemRepository;
 use App\Service\CurrentFoyer;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -12,6 +13,7 @@ final class AppExtension extends AbstractExtension
     public function __construct(
         private readonly string $appVersion,
         private readonly CurrentFoyer $currentFoyer,
+        private readonly ShoppingItemRepository $shoppingItemRepository,
     ) {
     }
 
@@ -21,6 +23,7 @@ final class AppExtension extends AbstractExtension
             new TwigFunction('app_version', $this->getAppVersion(...)),
             new TwigFunction('asset_v', $this->assetVersion(...)),
             new TwigFunction('current_foyer', $this->getCurrentFoyer(...)),
+            new TwigFunction('shopping_pending_count', $this->getShoppingPendingCount(...)),
         ];
     }
 
@@ -40,5 +43,13 @@ final class AppExtension extends AbstractExtension
     public function getCurrentFoyer(): ?Foyer
     {
         return $this->currentFoyer->get();
+    }
+
+    /** Nombre d'articles restant à acheter dans le foyer actif (pastille de l'icône courses). */
+    public function getShoppingPendingCount(): int
+    {
+        $foyer = $this->currentFoyer->get();
+
+        return $foyer instanceof Foyer ? $this->shoppingItemRepository->countPendingByFoyer($foyer) : 0;
     }
 }
