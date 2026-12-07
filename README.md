@@ -33,6 +33,8 @@ Toutes les pièces appartiennent à un foyer ; chaque utilisateur ne voit que le
 - **Task** (catalogue, lecture seule) : `label`, `roomType`, `defaultFrequencyDays` — tâches proposées par type de pièce, pré-remplies par migration.
 - **Room** (pièce) : `label` (unique par foyer), `roomType`, `color`, `position`, `foyer` + champs calculés `status`, `taskCount`, `overdueCount`, `dueSoonCount`.
 - **RoomTask** (tâche choisie dans une pièce) : `room`, `task`, `frequencyDays`, `lastDoneAt` (unique `room`+`task`) + champs calculés `status`, `progressPercent`, `dueLabel`.
+- **ShoppingItem** (liste de courses du foyer) : `foyer`, `label`, `quantity` (libre), `category` (rayon, catalogue `ShoppingCatalog`), `addedBy`, `checkedAt`, `checkedBy`. Cochés = dans le caddie, supprimés via « Vider les cochés ».
+- **ShoppingSuggestion** : historique des articles du foyer (`label`, `category`, `useCount`), alimente l'autocomplétion, les raccourcis et le rayon par défaut ; survit à « Vider les cochés ».
 - **TaskLog** (historique) : `roomTask`, `doneAt`, `doneBy`. Supprimé en cascade avec sa RoomTask (RG4 actée : pas de soft delete/archivage).
 
 ## Pages
@@ -51,6 +53,8 @@ Toutes les pièces appartiennent à un foyer ; chaque utilisateur ne voit que le
 | `POST /rooms/{id}/tasks` | Créer une tâche |
 | `POST /rooms/{id}/tasks/catalogue` | Ajouter en masse des tâches suggérées (catalogue en base : `task`) |
 | `POST /room-tasks/{id}/complete` | Marquer une tâche comme faite |
+| `GET /courses` | Liste de courses du foyer actif |
+| `POST /courses/ajouter`, `/courses/{id}/basculer`, `/courses/{id}/supprimer`, `/courses/{id}/rayon`, `/courses/vider-coches` | Ajouter / cocher-décocher / supprimer / vider les cochés |
 
 ## API (référence / catalogue, JSON)
 

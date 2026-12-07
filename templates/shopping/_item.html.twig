@@ -1,0 +1,28 @@
+<div class="task-card clean shopping-item{{ item.checked ? ' is-checked' : '' }}">
+    <form method="post" action="{{ path('app_shopping_toggle', {id: item.id}) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('toggle_shopping_item') }}">
+        <button type="submit" class="btn-check{{ item.checked ? ' is-on' : '' }}" aria-pressed="{{ item.checked ? 'true' : 'false' }}">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg>
+            <span class="sr-only">{{ item.checked ? 'Remettre dans la liste' : 'Cocher' }} : {{ item.label }}</span>
+        </button>
+    </form>
+    <div class="task-main">
+        <div class="task-name-row">
+            <span class="task-name">{{ item.label }}{% if item.quantity %} <span class="shopping-qty-label">· {{ item.quantity }}</span>{% endif %}</span>
+        </div>
+        {% if item.checked %}<div class="task-label special-notes">{{ item.category }}</div>{% elseif item.addedBy %}<div class="task-label special-notes">Ajouté par {{ item.addedBy.pseudo }}</div>{% endif %}
+    </div>
+    <button type="button" class="task-edit" aria-label="Changer le rayon de « {{ item.label }} »"
+        data-open-modal="shoppingCatModal"
+        data-update-url="{{ path('app_shopping_category', {id: item.id}) }}"
+        data-item-name="{{ item.label }}"
+        data-item-category="{{ item.category }}">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+    </button>
+    <form method="post" action="{{ path('app_shopping_delete', {id: item.id}) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('delete_shopping_item') }}">
+        <button type="submit" class="task-edit" aria-label="Supprimer « {{ item.label }} »">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+        </button>
+    </form>
+</div>

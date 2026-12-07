@@ -1,0 +1,79 @@
+{% extends 'app.html.twig' %}
+
+{% block title %}Courses · Homely{% endblock %}
+
+{% block content %}
+<section class="special-section" aria-labelledby="shopping-title">
+    <div class="special-head">
+        <h2 class="special-title" id="shopping-title">Courses</h2>
+        <a class="btn btn-ghost special-add" href="{{ path('app_home') }}">← Accueil</a>
+    </div>
+
+    <form method="post" action="{{ path('app_shopping_add') }}" class="shopping-form">
+        <div class="shopping-add">
+            <input name="name" required maxlength="120" placeholder="Ajouter un article…" aria-label="Article" autocomplete="off" list="shoppingHistory">
+            <input name="quantity" maxlength="40" placeholder="Qté" aria-label="Quantité" autocomplete="off" class="shopping-qty">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('add_shopping_item') }}">
+            <button type="submit" class="btn btn-primary">+</button>
+        </div>
+        {% include 'shopping/_category_chips.html.twig' with {prefix: 'add', auto: true} %}
+        <datalist id="shoppingHistory">
+            {% for s in history %}<option value="{{ s.label }}"></option>{% endfor %}
+        </datalist>
+    </form>
+
+    {% if quick|length > 0 %}
+        <div class="chip-group shopping-quick" aria-label="Suggestions">
+            {% for s in quick %}
+                <form method="post" action="{{ path('app_shopping_add') }}">
+                    <input type="hidden" name="name" value="{{ s.label }}">
+                    <input type="hidden" name="category" value="{{ s.category }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('add_shopping_item') }}">
+                    <button type="submit" class="chip-btn">+ {{ s.label }}</button>
+                </form>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if pendingCount == 0 and checked|length == 0 %}
+        <p class="empty-state">Liste vide.<br>Ajoute ton premier article.</p>
+    {% endif %}
+
+    {% for category, items in groups %}
+        <h3 class="shopping-cat">{{ category }}</h3>
+        <div class="task-list">
+            {% for item in items %}
+                {% include 'shopping/_item.html.twig' %}
+            {% endfor %}
+        </div>
+    {% endfor %}
+
+    {% if checked|length > 0 %}
+        <div class="special-head shopping-checked-head">
+            <h3 class="special-title">Dans le caddie ({{ checked|length }})</h3>
+            <form method="post" action="{{ path('app_shopping_clear') }}" data-confirm="Retirer les {{ checked|length }} article(s) cochés ?" data-confirm-label="Vider">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('clear_shopping_checked') }}">
+                <button type="submit" class="btn btn-ghost special-add">Vider les cochés</button>
+            </form>
+        </div>
+        <div class="task-list">
+            {% for item in checked %}
+                {% include 'shopping/_item.html.twig' %}
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+
+<dialog id="shoppingCatModal" class="sheet-dialog">
+    <form method="post" action="" class="sheet" id="shoppingCatForm">
+        <div class="sheet-handle"></div>
+        <h2 id="shoppingCatTitle">Rayon</h2>
+        {% include 'shopping/_category_chips.html.twig' with {prefix: 'edit', auto: false} %}
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('category_shopping_item') }}">
+        <div class="sheet-actions">
+            <button type="button" class="btn btn-ghost" data-close-modal>Annuler</button>
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

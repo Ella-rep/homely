@@ -342,3 +342,19 @@
         });
     });
 })();
+
+(function () {
+    // Courses : préremplit la modale « rayon » depuis le bouton étiquette cliqué.
+    var form = document.getElementById('shoppingCatForm');
+    if (!form) return;
+    document.querySelectorAll('[data-open-modal="shoppingCatModal"]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            form.action = btn.getAttribute('data-update-url') || '';
+            document.getElementById('shoppingCatTitle').textContent = 'Rayon de « ' + (btn.getAttribute('data-item-name') || '') + ' »';
+            var current = btn.getAttribute('data-item-category');
+            form.querySelectorAll('input[name="category"]').forEach(function (radio) {
+                radio.checked = radio.value === current;
+            });
+        });
+    });
+})();
