@@ -9,14 +9,13 @@
         <a class="btn btn-ghost special-add" href="{{ path('app_home') }}">← Accueil</a>
     </div>
 
-    <form method="post" action="{{ path('app_shopping_add') }}" class="shopping-form">
+    <form method="post" action="{{ path('app_shopping_add') }}" class="shopping-form" id="shoppingAddForm">
         <div class="shopping-add">
             <input name="name" required maxlength="120" placeholder="Ajouter un article…" aria-label="Article" autocomplete="off" list="shoppingHistory">
             <input name="quantity" maxlength="40" placeholder="Qté" aria-label="Quantité" autocomplete="off" class="shopping-qty">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('add_shopping_item') }}">
             <button type="submit" class="btn btn-primary">+</button>
         </div>
-        {% include 'shopping/_category_chips.html.twig' with {prefix: 'add', auto: true} %}
         <datalist id="shoppingHistory">
             {% for s in history %}<option value="{{ s.label }}"></option>{% endfor %}
         </datalist>
@@ -34,6 +33,8 @@
             {% endfor %}
         </div>
     {% endif %}
+
+    {% include 'shopping/_category_chips.html.twig' with {prefix: 'add', auto: true, form: 'shoppingAddForm'} %}
 
     {% if pendingCount == 0 and checked|length == 0 %}
         <p class="empty-state">Liste vide.<br>Ajoute ton premier article.</p>

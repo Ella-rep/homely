@@ -1546,3 +1546,4 @@ dialog.sheet-dialog::backdrop {
 .chip input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 1px; }
 .chip-btn { font-family: inherit; padding: 6px 12px; border-radius: 999px; border: 1px dashed var(--border); background: transparent; color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
 .chip-btn:active { transform: scale(.96); }
+.special-section > .chip-group { margin: 0 0 8px; }

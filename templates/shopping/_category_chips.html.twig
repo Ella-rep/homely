@@ -1,9 +1,9 @@
 {# Paramètres : prefix (ids uniques), auto (bool : option « Auto »), selected (rayon coché) #}
 <div class="chip-group" role="radiogroup" aria-label="Rayon">
     {% if auto %}
-        <span class="chip"><input type="radio" name="category" id="{{ prefix }}-auto" value="" checked><label for="{{ prefix }}-auto">Auto</label></span>
+        <span class="chip"><input type="radio" name="category" id="{{ prefix }}-auto" value="" checked{% if form is defined %} form="{{ form }}"{% endif %}><label for="{{ prefix }}-auto">Auto</label></span>
     {% endif %}
     {% for c in categories %}
-        <span class="chip"><input type="radio" name="category" id="{{ prefix }}-{{ loop.index }}" value="{{ c }}"{% if selected is defined and selected == c %} checked{% endif %}><label for="{{ prefix }}-{{ loop.index }}">{{ c }}</label></span>
+        <span class="chip"><input type="radio" name="category" id="{{ prefix }}-{{ loop.index }}" value="{{ c }}"{% if form is defined %} form="{{ form }}"{% endif %}{% if selected is defined and selected == c %} checked{% endif %}><label for="{{ prefix }}-{{ loop.index }}">{{ c }}</label></span>
     {% endfor %}
 </div>
