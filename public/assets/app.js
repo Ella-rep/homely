@@ -24,6 +24,10 @@
     document.querySelectorAll('[data-open-modal]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var dialog = document.getElementById(btn.getAttribute('data-open-modal'));
+            var parent = btn.closest('dialog');
+            if (parent && parent !== dialog) {
+                parent.close();
+            }
             if (dialog && typeof dialog.showModal === 'function') {
                 dialog.showModal();
             }
@@ -350,6 +354,8 @@
     document.querySelectorAll('[data-open-modal="shoppingCatModal"]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             form.action = btn.getAttribute('data-update-url') || '';
+            var delForm = document.getElementById('shoppingDelForm');
+            if (delForm) delForm.action = btn.getAttribute('data-delete-url') || '';
             document.getElementById('shoppingCatTitle').textContent = 'Rayon de « ' + (btn.getAttribute('data-item-name') || '') + ' »';
             var current = btn.getAttribute('data-item-category');
             form.querySelectorAll('input[name="category"]').forEach(function (radio) {
@@ -357,4 +363,74 @@
             });
         });
     });
+})();
+
+(function () {
+    // Courses : recherche/suggestions en direct dans la barre d'ajout + filtre par rayon.
+    var form = document.getElementById('shoppingAddForm');
+    var dataEl = document.getElementById('shopSuggestData');
+    if (!form || !dataEl) return;
+    var data = [];
+    try { data = JSON.parse(dataEl.textContent) || []; } catch (e) { data = []; }
+    var input = form.querySelector('input[name="name"]');
+    var box = document.getElementById('shopSuggest');
+    var list = document.getElementById('shopSuggestList');
+    var newCat = document.getElementById('shopNewCat');
+    function norm(s) { return String(s).toLowerCase().replace(/\s+/g, ' ').trim(); }
+    function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text) n.textContent = text;
+        return n;
+    }
+    function pick(d) {
+        input.value = d.l;
+        var auto = form.querySelector('input[name="category"][value=""]');
+        if (auto) auto.checked = true;
+        if (form.requestSubmit) form.requestSubmit(); else form.submit();
+    }
+    function render() {
+        var raw = input.value.trim();
+        var q = norm(raw);
+        list.textContent = '';
+        var items;
+        if (!q) {
+            items = data.filter(function (d) { return !d.p; }).slice(0, 8);
+            if (items.length) list.appendChild(el('div', 'shop-sug-head', 'Habituels'));
+        } else {
+            items = data.filter(function (d) { return norm(d.l).indexOf(q) !== -1; }).slice(0, 6);
+        }
+        items.forEach(function (d) {
+            var b = el('button', 'shop-sug-row');
+            b.type = 'button';
+            b.appendChild(el('span', '', d.l));
+            b.appendChild(el('span', 'shop-sug-meta', d.p ? 'Déjà dans la liste' : d.c));
+            if (d.p) b.disabled = true; else b.addEventListener('click', function () { pick(d); });
+            list.appendChild(b);
+        });
+        var exact = data.some(function (d) { return norm(d.l) === q; });
+        var isNew = q !== '' && !exact;
+        if (isNew) {
+            var add = el('button', 'shop-sug-row shop-sug-new');
+            add.type = 'submit';
+            add.appendChild(el('span', '', 'Ajouter « ' + raw + ' »'));
+            list.appendChild(add);
+        }
+        newCat.hidden = !isNew;
+        box.hidden = list.children.length === 0 && newCat.hidden;
+    }
+    input.addEventListener('input', render);
+    input.addEventListener('focus', render);
+    document.addEventListener('click', function (e) { if (!form.contains(e.target)) box.hidden = true; });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.hidden = true; });
+
+    var radios = document.querySelectorAll('input[name="shopfilter"]');
+    function applyFilter() {
+        var v = '';
+        radios.forEach(function (r) { if (r.checked) v = r.value; });
+        document.querySelectorAll('.shop-block').forEach(function (b) {
+            b.hidden = v !== '' && b.getAttribute('data-cat') !== v;
+        });
+    }
+    radios.forEach(function (r) { r.addEventListener('change', applyFilter); });
 })();

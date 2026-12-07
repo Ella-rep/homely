@@ -51,19 +51,20 @@ final class ShoppingController extends AbstractController
 
         $pendingKeys = array_map(static fn (ShoppingItem $i): string => ShoppingCatalog::key($i->getLabel()), $pending);
         $history = $this->suggestionRepository->findAllByFoyer($foyer);
-        // Raccourcis : les articles habituels pas déjà dans la liste.
-        $quick = \array_slice(array_values(array_filter(
-            $history,
-            static fn (ShoppingSuggestion $s): bool => !\in_array($s->getLabelKey(), $pendingKeys, true),
-        )), 0, 8);
+        // Données de recherche/suggestions (filtrées côté navigateur, rayon par défaut inclus).
+        $suggestions = array_map(static fn (ShoppingSuggestion $s): array => [
+            'l' => $s->getLabel(),
+            'c' => $s->getCategory(),
+            'p' => \in_array($s->getLabelKey(), $pendingKeys, true),
+        ], $history);
 
         return $this->render('shopping/index.html.twig', [
             'groups' => $groups,
             'pendingCount' => \count($pending),
             'checked' => $this->itemRepository->findCheckedByFoyer($foyer),
             'categories' => ShoppingCatalog::CATEGORIES,
-            'history' => $history,
-            'quick' => $quick,
+            'suggestions' => $suggestions,
+            'hues' => ShoppingCatalog::HUES,
         ]);
     }
 

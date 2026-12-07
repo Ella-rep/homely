@@ -19,7 +19,7 @@
         <a class="summary-cta" href="#special-title">
             <span>
                 <span class="summary-cta-label">À faire en premier</span>
-                <span class="summary-cta-task">{{ urgentSpecial.label }} · Ponctuelle</span>
+                <span class="summary-cta-task">{{ urgentSpecial.label }} · Unique</span>
             </span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </a>
@@ -50,9 +50,27 @@
 {% endblock %}
 
 {% block fab %}
-<button type="button" class="fab" data-open-modal="roomModal" aria-label="Ajouter une pièce">
+<button type="button" class="fab" data-open-modal="addChoiceModal" aria-label="Ajouter">
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
 </button>
+
+<dialog id="addChoiceModal" class="sheet-dialog">
+    <div class="sheet">
+        <div class="sheet-handle"></div>
+        <h2>Nouveau</h2>
+        <button type="button" class="choice-row" data-open-modal="roomModal">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+            <span><span class="choice-title">Pièce</span><span class="choice-sub">Ajouter une pièce à la maison</span></span>
+        </button>
+        <button type="button" class="choice-row" data-open-modal="specialTaskModal">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+            <span><span class="choice-title">Tâche unique</span><span class="choice-sub">À faire une seule fois</span></span>
+        </button>
+        <div class="sheet-actions">
+            <button type="button" class="btn btn-ghost" data-close-modal>Annuler</button>
+        </div>
+    </div>
+</dialog>
 
 <dialog id="roomModal" class="sheet-dialog">
     <form method="post" action="{{ path('app_room_create') }}" class="sheet">
