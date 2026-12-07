@@ -10,6 +10,7 @@ use App\Service\CurrentFoyer;
 use App\Service\Dirtiness;
 use App\Repository\RoomRepository;
 use App\Repository\RoomTypeRepository;
+use App\Repository\SpecialTaskRepository;
 use App\Service\RoomCatalog;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -29,6 +30,7 @@ final class HomeController extends AbstractController
         private readonly CurrentFoyer $currentFoyer,
         private readonly RoomRepository $roomRepository,
         private readonly RoomTypeRepository $roomTypeRepository,
+        private readonly SpecialTaskRepository $specialTaskRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
     ) {
@@ -51,6 +53,28 @@ final class HomeController extends AbstractController
             }
         }
         $urgentTask = Dirtiness::mostUrgent($allTasks);
+
+        // Tâches ponctuelles : comptées dans l'annonce du haut (triées par échéance, la 1re non « à jour » est la plus urgente).
+        $specialTasks = $this->specialTaskRepository->findActiveByFoyer($foyer);
+        $specialUrgent = null;
+        foreach ($specialTasks as $specialTask) {
+            if ($specialTask->getStatus() === 'overdue') {
+                ++$overdueTotal;
+            } elseif ($specialTask->getStatus() === 'due_soon') {
+                ++$dueSoonTotal;
+            }
+            if ($specialUrgent === null && $specialTask->getStatus() !== 'clean') {
+                $specialUrgent = $specialTask;
+            }
+        }
+        // La tâche ponctuelle passe en « à faire en premier » si elle est en retard et pas la tâche de pièce, ou s'il n'y a que elle.
+        if ($specialUrgent !== null && ($urgentTask === null
+            || ($specialUrgent->getStatus() === 'overdue' && $urgentTask->getStatus() !== 'overdue'))) {
+            $urgentSpecial = $specialUrgent;
+            $urgentTask = null;
+        } else {
+            $urgentSpecial = null;
+        }
 
         if ($overdueTotal > 0) {
             $summaryLabel = sprintf('%d tâche%s en retard', $overdueTotal, $overdueTotal > 1 ? 's' : '');
@@ -78,6 +102,8 @@ final class HomeController extends AbstractController
             'summarySub' => $summarySub,
             'urgentTask' => $urgentTask,
             'roomTypes' => $roomTypes,
+            'specialTasks' => $specialTasks,
+            'urgentSpecial' => $urgentSpecial,
         ]);
     }
 

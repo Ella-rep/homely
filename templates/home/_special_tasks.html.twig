@@ -1,0 +1,44 @@
+<section class="special-section" aria-labelledby="special-title">
+    <div class="special-head">
+        <h2 class="special-title" id="special-title">Tâches ponctuelles</h2>
+        <button type="button" class="btn btn-ghost special-add" data-open-modal="specialTaskModal">+ Ajouter</button>
+    </div>
+
+    {% if specialTasks|length > 0 %}
+        <div class="task-list">
+            {% for task in specialTasks %}
+                <div class="task-card {{ task.status }}">
+                    <span class="task-glyph {{ task.status }}" aria-hidden="true"></span>
+                    <div class="task-main">
+                        <div class="task-name-row">
+                            <span class="task-name">{{ task.label }}</span>
+                            <button type="button" class="task-edit" aria-label="Modifier la tâche « {{ task.label }} »"
+                                data-open-modal="specialTaskEditModal"
+                                data-update-url="{{ path('app_special_task_update', {id: task.id}) }}"
+                                data-task-name="{{ task.label }}"
+                                data-task-notes="{{ task.notes }}"
+                                data-task-due="{{ task.dueDate ? task.dueDate|date('Y-m-d') : '' }}">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                            </button>
+                            <form method="post" action="{{ path('app_special_task_delete', {id: task.id}) }}" data-confirm="Supprimer « {{ task.label }} » ?" data-confirm-label="Supprimer">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('delete_special_task') }}">
+                                <button type="submit" class="task-edit" aria-label="Supprimer la tâche « {{ task.label }} »">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+                                </button>
+                            </form>
+                        </div>
+                        <div class="task-label"><span class="sr-only">{{ status_label(task.status) }} : </span>{{ task.dueLabel }}</div>
+                        {% if task.notes %}<div class="task-label special-notes">{{ task.notes }}</div>{% endif %}
+                    </div>
+                    <form method="post" action="{{ path('app_special_task_complete', {id: task.id}) }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('complete_special_task') }}">
+                        <button type="submit" class="btn-check">
+                            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg>
+                            <span class="sr-only">C'est fait : {{ task.label }}</span>
+                        </button>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
