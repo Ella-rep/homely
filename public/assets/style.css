@@ -1523,3 +1523,26 @@ dialog.sheet-dialog::backdrop {
 .special-add { padding: 6px 12px; }
 
 .special-notes { opacity: .8; }
+
+/* ---------- Liste de courses ---------- */
+.shopping-add { display: flex; gap: 8px; margin: 0 0 16px; }
+.shopping-add input { flex: 1 1 auto; min-width: 0; font-family: inherit; font-size: 15px; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--field-bg); color: var(--text); }
+.shopping-add input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.shopping-add .shopping-qty { flex: 0 0 76px; }
+.shopping-checked-head { margin-top: 24px; }
+.shopping-qty-label { font-weight: 600; color: var(--text-muted); }
+.shopping-item.is-checked .task-name { text-decoration: line-through; opacity: .6; }
+.shopping-item.is-checked .btn-check { background: var(--clean-bar); color: var(--onbrand); }
+.shopping-item:not(.is-checked) .btn-check { background: transparent; color: transparent; border: 2px solid var(--border); }
+.shopping-form { margin: 0 0 12px; }
+.shopping-form .shopping-add { margin-bottom: 10px; }
+.shopping-cat { margin: 18px 0 8px; font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.shopping-quick { margin: 0 0 8px; }
+.chip { position: relative; display: inline-block; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; pointer-events: none; }
+.sheet .chip label, .chip label { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+.chip input:checked + label { background: var(--brandsoft); color: var(--brand); border-color: var(--brand); }
+.chip input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 1px; }
+.chip-btn { font-family: inherit; padding: 6px 12px; border-radius: 999px; border: 1px dashed var(--border); background: transparent; color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
+.chip-btn:active { transform: scale(.96); }
