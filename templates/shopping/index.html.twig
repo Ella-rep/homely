@@ -3,10 +3,42 @@
 {% block title %}Courses · Homely{% endblock %}
 
 {% block content %}
+<dialog id="shoppingRayonsModal" class="sheet-dialog">
+    <div class="sheet">
+        <div class="sheet-handle"></div>
+        <h2>Rayons</h2>
+        <form method="post" action="{{ path('app_shopping_category_add') }}" class="shop-rayon-add">
+            <input name="name" required maxlength="40" placeholder="Nouveau rayon (ex. Boulangerie)" aria-label="Nouveau rayon" autocomplete="off">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('add_shopping_category') }}">
+            <button type="submit" class="btn btn-primary">Ajouter</button>
+        </form>
+        <ul class="shop-rayon-list">
+            {% for c in categories %}
+                <li style="--h: {{ hues[c]|default(270) }}">
+                    <span class="shop-dot" aria-hidden="true"></span><span class="shop-rayon-name">{{ c }}</span>
+                    {% if c != 'Autre' %}
+                        <form method="post" action="{{ path('app_shopping_category_delete') }}" data-confirm="Supprimer le rayon « {{ c }} » ? Ses articles passeront dans « Autre »." data-confirm-label="Supprimer">
+                            <input type="hidden" name="name" value="{{ c }}">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('delete_shopping_category') }}">
+                            <button type="submit" class="shop-tile-edit shop-rayon-del" aria-label="Supprimer le rayon {{ c }}">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                            </button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+        <div class="sheet-actions"><button type="button" class="btn btn-ghost" data-close-modal>Fermer</button></div>
+    </div>
+</dialog>
+
 <section class="special-section shop" aria-labelledby="shopping-title">
     <div class="special-head">
         <h2 class="special-title" id="shopping-title">Courses</h2>
-        <a class="btn btn-ghost special-add" href="{{ path('app_home') }}">← Accueil</a>
+        <span class="shop-head-actions">
+            <button type="button" class="btn btn-ghost special-add" data-open-modal="shoppingRayonsModal">Rayons</button>
+            <a class="btn btn-ghost special-add" href="{{ path('app_home') }}">← Accueil</a>
+        </span>
     </div>
 
     <form method="post" action="{{ path('app_shopping_add') }}" class="shop-bar" id="shoppingAddForm" autocomplete="off">
@@ -22,6 +54,7 @@
             <div class="shop-newcat" id="shopNewCat" hidden>
                 <span class="shop-newcat-label">Rayon</span>
                 {% include 'shopping/_category_chips.html.twig' with {prefix: 'add', auto: true, form: 'shoppingAddForm'} %}
+                <input name="new_category" form="shoppingAddForm" maxlength="40" class="shop-newcat-input" placeholder="Ou créer un rayon…" aria-label="Nouveau rayon" autocomplete="off">
             </div>
         </div>
     </form>
@@ -72,6 +105,7 @@
         <div class="sheet-handle"></div>
         <h2 id="shoppingCatTitle">Rayon</h2>
         {% include 'shopping/_category_chips.html.twig' with {prefix: 'edit', auto: false} %}
+        <input name="new_category" maxlength="40" class="shop-newcat-input" placeholder="Ou créer un rayon…" aria-label="Nouveau rayon" autocomplete="off">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('category_shopping_item') }}">
         <div class="sheet-actions sheet-actions-split">
             <button type="submit" form="shoppingDelForm" class="btn btn-ghost shop-del-btn">Supprimer</button>

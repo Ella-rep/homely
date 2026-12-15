@@ -357,6 +357,8 @@
             var delForm = document.getElementById('shoppingDelForm');
             if (delForm) delForm.action = btn.getAttribute('data-delete-url') || '';
             document.getElementById('shoppingCatTitle').textContent = 'Rayon de « ' + (btn.getAttribute('data-item-name') || '') + ' »';
+            var fresh = form.querySelector('input[name="new_category"]');
+            if (fresh) fresh.value = '';
             var current = btn.getAttribute('data-item-category');
             form.querySelectorAll('input[name="category"]').forEach(function (radio) {
                 radio.checked = radio.value === current;
