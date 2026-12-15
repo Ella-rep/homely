@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Repository\ShoppingItemRepository;
 use App\Repository\ShoppingSuggestionRepository;
 use App\Service\CurrentFoyer;
+use App\Service\ShoppingCategories;
 use App\Service\ShoppingCatalog;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,6 +27,7 @@ final class ShoppingController extends AbstractController
     public function __construct(
         private readonly ShoppingItemRepository $itemRepository,
         private readonly ShoppingSuggestionRepository $suggestionRepository,
+        private readonly ShoppingCategories $categories,
         private readonly CurrentFoyer $currentFoyer,
         private readonly EntityManagerInterface $entityManager,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
@@ -40,12 +42,14 @@ final class ShoppingController extends AbstractController
         $pending = $this->itemRepository->findPendingByFoyer($foyer);
 
         // Articles à acheter regroupés par rayon, dans l'ordre du catalogue.
+        $labels = $this->categories->labels($foyer);
         $groups = [];
-        foreach (ShoppingCatalog::CATEGORIES as $category) {
+        foreach ($labels as $category) {
             $groups[$category] = [];
         }
         foreach ($pending as $item) {
-            $groups[ShoppingCatalog::canonical($item->getCategory()) ?? ShoppingCatalog::FALLBACK][] = $item;
+            $category = \in_array($item->getCategory(), $labels, true) ? $item->getCategory() : ShoppingCatalog::FALLBACK;
+            $groups[$category][] = $item;
         }
         $groups = array_filter($groups);
 
@@ -62,9 +66,9 @@ final class ShoppingController extends AbstractController
             'groups' => $groups,
             'pendingCount' => \count($pending),
             'checked' => $this->itemRepository->findCheckedByFoyer($foyer),
-            'categories' => ShoppingCatalog::CATEGORIES,
+            'categories' => $labels,
             'suggestions' => $suggestions,
-            'hues' => ShoppingCatalog::HUES,
+            'hues' => $this->categories->hues($labels),
         ]);
     }
 
@@ -95,8 +99,8 @@ final class ShoppingController extends AbstractController
         // Rayon : choisi, sinon celui déjà utilisé pour cet article, sinon « Autre ».
         $key = ShoppingCatalog::key($label);
         $suggestion = $this->suggestionRepository->findOneByKey($foyer, $key);
-        $category = ShoppingCatalog::canonical((string) $request->request->get('category'))
-            ?? $suggestion?->getCategory()
+        $category = $this->resolveCategory($foyer, $request)
+            ?? $this->categories->canonical($foyer, $suggestion?->getCategory())
             ?? ShoppingCatalog::FALLBACK;
 
         if (!$suggestion instanceof ShoppingSuggestion) {
@@ -138,7 +142,7 @@ final class ShoppingController extends AbstractController
         $item = $this->findOrFail($id);
         $this->checkCsrf('category_shopping_item', $request);
 
-        $category = ShoppingCatalog::canonical((string) $request->request->get('category'));
+        $category = $this->resolveCategory($this->foyer(), $request);
         if ($category === null) {
             $this->addFlash('error', 'Rayon invalide.');
 
@@ -175,6 +179,41 @@ final class ShoppingController extends AbstractController
         $this->addFlash('success', sprintf('%d article%s retiré%s.', $count, $count > 1 ? 's' : '', $count > 1 ? 's' : ''));
 
         return $this->redirectToRoute('app_shopping');
+    }
+
+    #[Route('/courses/rayons/ajouter', name: 'app_shopping_category_add', methods: ['POST'])]
+    public function addCategory(Request $request): Response
+    {
+        $this->checkCsrf('add_shopping_category', $request);
+
+        if ($this->categories->add($this->foyer(), (string) $request->request->get('name')) === null) {
+            $this->addFlash('error', sprintf('Nom de rayon obligatoire (%d caractères max).', ShoppingCategories::MAX_LENGTH));
+        }
+
+        return $this->redirectToRoute('app_shopping');
+    }
+
+    #[Route('/courses/rayons/supprimer', name: 'app_shopping_category_delete', methods: ['POST'])]
+    public function deleteCategory(Request $request): Response
+    {
+        $this->checkCsrf('delete_shopping_category', $request);
+
+        if (!$this->categories->remove($this->foyer(), (string) $request->request->get('name'))) {
+            $this->addFlash('error', 'Ce rayon ne peut pas être supprimé.');
+        }
+
+        return $this->redirectToRoute('app_shopping');
+    }
+
+    /** Rayon choisi (liste) ou nouveau rayon saisi (créé à la volée) ; null si aucun. */
+    private function resolveCategory(Foyer $foyer, Request $request): ?string
+    {
+        $new = trim((string) $request->request->get('new_category'));
+        if ($new !== '') {
+            return $this->categories->add($foyer, $new);
+        }
+
+        return $this->categories->canonical($foyer, (string) $request->request->get('category'));
     }
 
     private function foyer(): Foyer
