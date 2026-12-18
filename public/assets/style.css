@@ -3,15 +3,15 @@
    pastille / fond / texte de --room-color (oklch relatif, voir plus bas). */
 
 :root {
-    --bg: #150f29;
-    --card: #21183d;
-    --card-hi: #2c2150;
-    --border: #3b2f66;
+    --bg: #151225;
+    --card: #1f1a35;
+    --card-hi: #2a2347;
+    --border: #3a3260;
     --text: #f6f0ff;
-    --text-muted: #bdb1e0;
+    --text-muted: #bbb3d9;
     --brand: #c9a7ff;
     --brand-grad: linear-gradient(135deg, #ffb3d9, #c9a7ff);
-    --brandsoft: #352a63;
+    --brandsoft: #332b59;
     --onbrand: #1a1033;
 
     /* Arc-en-ciel licorne (pastel en sombre, saturé en clair). */
@@ -23,7 +23,7 @@
     --rb-6: #c9a7ff;
     --rainbow: linear-gradient(120deg, var(--rb-1), var(--rb-2), var(--rb-3), var(--rb-4), var(--rb-5), var(--rb-6));
 
-    --tabbar-bg: #1c1436;
+    --tabbar-bg: #1b1730;
     --tab-active: #e3d2ff;
 
     --clean: #8ff0c0;
@@ -69,11 +69,11 @@
 
 /* Écran pièce en sombre : fond plus clair pour que les cartes pastel respirent. */
 :root[data-theme="dark"][data-page="room"] {
-    --bg: #251b45;
-    --card: #30245a;
-    --card-hi: #3b2d70;
-    --border: #4a3a82;
-    --text-muted: #d0c6f0;
+    --bg: #231e3d;
+    --card: #2d2650;
+    --card-hi: #382f64;
+    --border: #473d78;
+    --text-muted: #cfc8e8;
 }
 
 :root[data-theme="light"] {
@@ -353,10 +353,10 @@ body:has(.fab) .app-footer {
 
 .summary-card {
     border-radius: var(--radius-lg);
-    padding: 20px 22px;
+    padding: 16px 18px;
     background: var(--card);
     border: 1px solid var(--border);
-    margin: 6px 0 20px;
+    margin: 0 0 16px;
 }
 .summary-eyebrow {
     font-size: 12px;
@@ -1752,7 +1752,7 @@ body:has(.tabbar) .app-footer {
 .summary-top {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 16px;
 }
 .summary-ring {
@@ -1760,9 +1760,6 @@ body:has(.tabbar) .app-footer {
 }
 .summary-ring .ring-track {
     stroke: var(--border);
-}
-.summary-ring .ring-fill {
-    stroke: url(#ringGrad);
 }
 .summary-ring text {
     fill: var(--text);
@@ -1995,3 +1992,13 @@ body:has(.tabbar) .app-footer {
 
 /* 4 onglets */
 .tabbar .tab { min-width: 64px; padding: 8px 10px; }
+
+/* ---------- Carte de module (maquette : anneau à gauche, texte à droite) ---------- */
+
+a.summary-card { display: block; color: var(--text); text-decoration: none; }
+.summary-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.summary-eyebrow { display: block; margin-bottom: 0; font-size: 11px; }
+.summary-label { display: block; font-size: 18px; line-height: 24px; }
+.summary-sub { display: block; margin-top: 2px; font-size: 14px; line-height: 20px; }
+.summary-ring text { font-size: 15px; }
+.summary-cta { margin-top: 14px; }

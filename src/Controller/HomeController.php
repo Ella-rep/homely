@@ -98,16 +98,24 @@ final class HomeController extends AbstractController
             $urgentSpecial = null;
         }
 
-        if ($overdueTotal > 0) {
-            $summaryLabel = sprintf('%d tâche%s en retard', $overdueTotal, $overdueTotal > 1 ? 's' : '');
-            $summarySub = $dueSoonTotal > 0 ? sprintf('%d de plus à faire bientôt', $dueSoonTotal) : 'Rattrape-les dès que possible';
-        } elseif ($dueSoonTotal > 0) {
-            $summaryLabel = sprintf('%d tâche%s à faire bientôt', $dueSoonTotal, $dueSoonTotal > 1 ? 's' : '');
-            $summarySub = "Rien d'urgent pour l'instant";
-        } else {
-            $summaryLabel = 'Tout est propre';
-            $summarySub = 'Aucune tâche en attente';
+        $roomsOverdue = 0;
+        $roomsDueSoon = 0;
+        foreach ($rooms as $room) {
+            if ($room->getStatus() === 'overdue') {
+                ++$roomsOverdue;
+            } elseif ($room->getStatus() === 'due_soon') {
+                ++$roomsDueSoon;
+            }
         }
+        $summaryLabel = $cleanPercent === null ? "Aucune tâche pour l'instant" : sprintf('La maison est à jour à %d %%', $cleanPercent);
+        $parts = [];
+        if ($roomsOverdue > 0) {
+            $parts[] = sprintf('%d pièce%s en retard', $roomsOverdue, $roomsOverdue > 1 ? 's' : '');
+        }
+        if ($roomsDueSoon > 0) {
+            $parts[] = sprintf('%d bientôt', $roomsDueSoon);
+        }
+        $summarySub = $parts !== [] ? implode(' · ', $parts) : ($cleanPercent === null ? 'Ajoute une pièce pour commencer' : 'Rien en retard');
 
         $roomTypes = array_map(
             static fn (RoomType $type): array => [

@@ -11,6 +11,8 @@
             var root = document.documentElement;
             var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
             root.setAttribute('data-theme', next);
+            var meta = document.getElementById('themeColor');
+            if (meta) meta.setAttribute('content', next === 'light' ? '#f6f1ff' : '#151225');
             try {
                 localStorage.setItem('homely-theme', next);
             } catch (e) {
