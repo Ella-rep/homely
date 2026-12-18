@@ -2,6 +2,7 @@
     <form method="post" action="{{ path('app_shopping_toggle', {id: item.id}) }}" class="shop-tile-form">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('toggle_shopping_item') }}">
         <button type="submit" class="shop-tile-btn" aria-pressed="{{ item.checked ? 'true' : 'false' }}">
+            <span class="shop-tile-icon" aria-hidden="true">{{ shopping_icon(item) }}</span>
             <span class="shop-tile-name">{{ item.label }}</span>
             {% if item.quantity %}<span class="shop-tile-qty">{{ item.quantity }}</span>{% endif %}
             {% if item.checked %}
@@ -15,7 +16,8 @@
         data-update-url="{{ path('app_shopping_category', {id: item.id}) }}"
         data-delete-url="{{ path('app_shopping_delete', {id: item.id}) }}"
         data-item-name="{{ item.label }}"
-        data-item-category="{{ item.category }}">
+        data-item-category="{{ item.category }}"
+        data-item-icon="{{ item.icon }}">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
     </button>
 </div>

@@ -11,6 +11,7 @@ use App\Repository\ShoppingSuggestionRepository;
 use App\Service\CurrentFoyer;
 use App\Service\PushNotifier;
 use App\Service\ShoppingCategories;
+use App\Service\ShoppingIcons;
 use App\Service\ShoppingCatalog;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -29,6 +30,7 @@ final class ShoppingController extends AbstractController
         private readonly ShoppingItemRepository $itemRepository,
         private readonly ShoppingSuggestionRepository $suggestionRepository,
         private readonly ShoppingCategories $categories,
+        private readonly ShoppingIcons $icons,
         private readonly CurrentFoyer $currentFoyer,
         private readonly EntityManagerInterface $entityManager,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
@@ -62,6 +64,7 @@ final class ShoppingController extends AbstractController
             'l' => $s->getLabel(),
             'c' => $s->getCategory(),
             'p' => \in_array($s->getLabelKey(), $pendingKeys, true),
+            'i' => $this->icons->forLabel($s->getLabel(), $s->getCategory(), $s->getIcon()),
         ], $history);
 
         return $this->render('shopping/index.html.twig', [
@@ -110,11 +113,15 @@ final class ShoppingController extends AbstractController
             $this->entityManager->persist($suggestion);
         }
         $suggestion->setCategory($category)->touch();
+        // Icône : choix explicite, sinon celle mémorisée pour cet article (null = automatique).
+        $icon = $this->icons->sanitize((string) $request->request->get('icon')) ?? $this->icons->sanitize($suggestion->getIcon());
+        $suggestion->setIcon($icon);
 
         $item = (new ShoppingItem())
             ->setFoyer($foyer)
             ->setLabel($label)
             ->setCategory($category)
+            ->setIcon($icon)
             ->setQuantity($quantity !== '' ? $quantity : null)
             ->setAddedBy($user);
 
@@ -160,10 +167,11 @@ final class ShoppingController extends AbstractController
             return $this->redirectToRoute('app_shopping');
         }
 
-        $item->setCategory($category);
-        // Mémorise le nouveau rayon pour les prochains ajouts de cet article.
+        $icon = $this->icons->sanitize((string) $request->request->get('icon'));
+        $item->setCategory($category)->setIcon($icon);
+        // Mémorise le nouveau rayon et la nouvelle icône pour les prochains ajouts de cet article.
         $suggestion = $this->suggestionRepository->findOneByKey($this->foyer(), ShoppingCatalog::key($item->getLabel()));
-        $suggestion?->setCategory($category);
+        $suggestion?->setCategory($category)->setIcon($icon);
         $this->entityManager->flush();
 
         return $this->redirectToRoute('app_shopping');

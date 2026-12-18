@@ -36,6 +36,10 @@ class ShoppingItem
     #[ORM\Column(length: 40, options: ['default' => 'Autre'])]
     private string $category = 'Autre';
 
+    /** Emoji choisi par l'utilisateur ; null = icône automatique (mot-clé, sinon rayon). */
+    #[ORM\Column(length: 16, nullable: true)]
+    private ?string $icon = null;
+
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $addedBy = null;
@@ -92,6 +96,18 @@ class ShoppingItem
     public function setQuantity(?string $quantity): static
     {
         $this->quantity = $quantity;
+
+        return $this;
+    }
+
+    public function getIcon(): ?string
+    {
+        return $this->icon;
+    }
+
+    public function setIcon(?string $icon): static
+    {
+        $this->icon = $icon;
 
         return $this;
     }

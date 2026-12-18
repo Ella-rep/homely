@@ -67,33 +67,24 @@
     </form>
     <script type="application/json" id="shopSuggestData">{{ suggestions|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}</script>
 
-    {% if groups|length > 1 %}
-        <div class="shop-filters" role="radiogroup" aria-label="Filtrer par rayon">
-            <span class="chip"><input type="radio" name="shopfilter" id="shopf-all" value="" checked><label for="shopf-all">Tous · {{ pendingCount }}</label></span>
-            {% for category, items in groups %}
-                <span class="chip"><input type="radio" name="shopfilter" id="shopf-{{ loop.index }}" value="{{ category }}"><label for="shopf-{{ loop.index }}">{{ category }} · {{ items|length }}</label></span>
-            {% endfor %}
-        </div>
-    {% endif %}
-
     {% if pendingCount == 0 and checked|length == 0 %}
         <p class="empty-state">Liste vide.<br>Ajoute ton premier article.</p>
     {% endif %}
 
     {% for category, items in groups %}
-        <div class="shop-block" data-cat="{{ category }}" style="--h: {{ hues[category]|default(270) }}">
-            <h3 class="shopping-cat"><span class="shop-dot" aria-hidden="true"></span>{{ category }}<span class="shop-count">{{ items|length }}</span></h3>
+        <details class="shop-block" open data-cat="{{ category }}" style="--h: {{ hues[category]|default(270) }}">
+            <summary class="shopping-cat"><span class="shop-cat-icon" aria-hidden="true">{{ shopping_category_icon(category) }}</span><span class="shop-cat-name">{{ category }}</span><span class="shop-count">{{ items|length }}</span><span class="shop-chevron" aria-hidden="true"></span></summary>
             <div class="shop-grid">
                 {% for item in items %}
                     {% include 'shopping/_item.html.twig' %}
                 {% endfor %}
             </div>
-        </div>
+        </details>
     {% endfor %}
 
     {% if checked|length > 0 %}
         <details class="shop-bought" open>
-            <summary>Récemment acheté <span class="shop-count">{{ checked|length }}</span></summary>
+            <summary><span class="shop-cat-icon" aria-hidden="true">✅</span><span class="shop-cat-name">Récemment acheté</span><span class="shop-count">{{ checked|length }}</span><span class="shop-chevron" aria-hidden="true"></span></summary>
             <div class="shop-grid">
                 {% for item in checked %}
                     {% include 'shopping/_item.html.twig' %}
@@ -113,6 +104,18 @@
         <h2 id="shoppingCatTitle">Rayon</h2>
         {% include 'shopping/_category_chips.html.twig' with {prefix: 'edit', auto: false} %}
         <input name="new_category" maxlength="40" class="shop-newcat-input" placeholder="Ou créer un rayon…" aria-label="Nouveau rayon" autocomplete="off">
+        <h3 class="shop-icon-title">Icône</h3>
+        <div class="shop-icon-picker" role="radiogroup" aria-label="Icône de l'article">
+            <label class="shop-icon-auto"><input type="radio" name="icon" value="" checked><span>Auto</span></label>
+            {% for group, icons in shopping_icon_library() %}
+                <p class="shop-icon-group">{{ group }}</p>
+                <div class="shop-icon-grid">
+                    {% for icon in icons %}
+                        <label class="shop-icon-opt"><input type="radio" name="icon" value="{{ icon }}"><span>{{ icon }}</span></label>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('category_shopping_item') }}">
         <div class="sheet-actions sheet-actions-split">
             <button type="submit" form="shoppingDelForm" class="btn btn-ghost shop-del-btn">Supprimer</button>
