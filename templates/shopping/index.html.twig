@@ -3,6 +3,13 @@
 {% block title %}Courses · Homely{% endblock %}
 
 {% block content %}
+{% set shop = shopping_progress() %}
+{% include 'partials/_module_card.html.twig' with {
+    eyebrow: 'Courses',
+    title: shop.pending > 0 ? shop.pending ~ ' article' ~ (shop.pending > 1 ? 's' : '') ~ ' à acheter' : (shop.checked > 0 ? 'Tout est dans le panier' : 'La liste est vide'),
+    sub: shop.checked > 0 ? shop.checked ~ ' déjà dans le panier' : "Ajoute ce qu'il manque",
+    percent: shop.percent, ring_id: 'courses', sparkles: shop.pending == 0 and shop.checked > 0
+} %}
 <dialog id="shoppingRayonsModal" class="sheet-dialog">
     <div class="sheet">
         <div class="sheet-handle"></div>

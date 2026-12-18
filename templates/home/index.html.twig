@@ -5,7 +5,6 @@
 {% block content %}
 {% import 'partials/_sparkle.html.twig' as sp %}
 {% set foyer = current_foyer() %}
-{% set shoppingCount = shopping_pending_count() %}
 <header class="pagehead">
     <div>
         <h1 class="display">Bonjour {{ app.user.pseudo }} <span class="pagehead-star">{{ sp.star(22, 2, 0) }}</span></h1>
@@ -13,65 +12,16 @@
     </div>
 </header>
 
-<section class="module-card summary-card" aria-label="Ménage">
-    {% if cleanPercent == 100 %}
-        <span class="sparkles" aria-hidden="true">
-            <span class="sp sp-1">{{ sp.star(16, 2, 0) }}</span>
-            <span class="sp sp-2">{{ sp.star(12, 5, 0.5) }}</span>
-            <span class="sp sp-3">{{ sp.star(14, 1, 1) }}</span>
-            <span class="sp sp-4">{{ sp.star(10, 4, 0.3) }}</span>
-        </span>
-    {% endif %}
-    <a class="module-head" href="{{ path('app_menage') }}">
-        <span class="module-title">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 4.5l-7 7"/><path d="M10.5 9.5l4 4-3.5 5c-1 1.3-3 1.5-6.5 1-.5-3.5-.3-5.5 1-6.5z"/><path d="M7 14l3 3"/></svg>
-            Ménage
-        </span>
-        <span class="module-link">Voir les pièces
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </span>
-    </a>
-    <div class="summary-top">
-        <div class="summary-text">
-            <div class="summary-label">{{ summaryLabel }}</div>
-            <div class="summary-sub">{{ summarySub }}</div>
-        </div>
-        {% if cleanPercent is not null %}
-            <svg class="summary-ring" viewBox="0 0 64 64" width="76" height="76" role="img" aria-label="{{ cleanPercent }} % des tâches à jour">
-                <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="ring-stop-1"/><stop offset=".2" class="ring-stop-2"/><stop offset=".4" class="ring-stop-3"/><stop offset=".6" class="ring-stop-4"/><stop offset=".8" class="ring-stop-5"/><stop offset="1" class="ring-stop-6"/></linearGradient></defs>
-                <circle class="ring-track" cx="32" cy="32" r="26" fill="none" stroke-width="7"/>
-                <circle class="ring-fill" cx="32" cy="32" r="26" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ cleanPercent }} 100" transform="rotate(-90 32 32)"/>
-                <text x="32" y="37" text-anchor="middle">{{ cleanPercent }}%</text>
-            </svg>
-        {% endif %}
-    </div>
-    {% if urgentTask %}
-        <a class="summary-cta" href="{{ path('app_room_show', {id: urgentTask.room.id}) }}">
-            <span>
-                <span class="summary-cta-label">À faire en premier</span>
-                <span class="summary-cta-task">{{ urgentTask.label }} · {{ urgentTask.room.label }}</span>
-            </span>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </a>
-    {% elseif urgentSpecial %}
-        <a class="summary-cta" href="{{ path('app_menage') }}#special-title">
-            <span>
-                <span class="summary-cta-label">À faire en premier</span>
-                <span class="summary-cta-task">{{ urgentSpecial.label }} · Unique</span>
-            </span>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </a>
-    {% endif %}
-</section>
+{% include 'partials/_module_card.html.twig' with {
+    eyebrow: 'Ménage', title: summaryLabel, sub: summarySub, percent: cleanPercent, ring_id: 'menage',
+    sparkles: cleanPercent == 100, href: path('app_menage')
+} %}
 
-<a class="module-card shop-module" href="{{ path('app_shopping') }}" aria-label="Courses{{ shoppingCount > 0 ? ' : ' ~ shoppingCount ~ ' à acheter' : '' }}">
-    <span class="shop-module-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2.5l2.3 11h10.4l2-8H6.5"/></svg>
-    </span>
-    <span class="shop-module-text">
-        <span class="module-title-plain">Courses</span>
-        <span class="module-sub">{% if shoppingCount > 0 %}{{ shoppingCount }} article{{ shoppingCount > 1 ? 's' : '' }} à acheter{% else %}Liste vide{% endif %}</span>
-    </span>
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-</a>
+{% set shop = shopping_progress() %}
+{% include 'partials/_module_card.html.twig' with {
+    eyebrow: 'Courses',
+    title: shop.pending > 0 ? shop.pending ~ ' article' ~ (shop.pending > 1 ? 's' : '') ~ ' à acheter' : (shop.checked > 0 ? 'Tout est dans le panier' : 'La liste est vide'),
+    sub: shop.checked > 0 ? shop.checked ~ ' déjà dans le panier' : "Ajoute ce qu'il manque",
+    percent: shop.percent, ring_id: 'courses', sparkles: shop.pending == 0 and shop.checked > 0, href: path('app_shopping')
+} %}
 {% endblock %}

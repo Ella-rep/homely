@@ -1,0 +1,38 @@
+{# Carte de module (anneau + titre + détail), même design pour Ménage et Courses.
+   Variables : eyebrow, title, sub, percent (int|null), ring_id, href (null = pas de lien), sparkles (bool), cta (optionnel : {href, label, text}). #}
+{% import 'partials/_sparkle.html.twig' as sp %}
+{% set tag = href|default(null) ? 'a' : 'section' %}
+<{{ tag }} class="summary-card module-card"{% if href|default(null) %} href="{{ href }}"{% endif %} aria-label="{{ eyebrow }}">
+    {% if sparkles|default(false) %}
+        <span class="sparkles" aria-hidden="true">
+            <span class="sp sp-1">{{ sp.star(16, 2, 0) }}</span>
+            <span class="sp sp-2">{{ sp.star(12, 5, 0.5) }}</span>
+            <span class="sp sp-3">{{ sp.star(14, 1, 1) }}</span>
+            <span class="sp sp-4">{{ sp.star(10, 4, 0.3) }}</span>
+        </span>
+    {% endif %}
+    <span class="summary-top">
+        <svg class="summary-ring" viewBox="0 0 64 64" width="76" height="76" role="img" aria-label="{{ percent is not null ? percent ~ ' %' : 'Aucune donnée' }}">
+            <defs><linearGradient id="ringGrad-{{ ring_id }}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="ring-stop-1"/><stop offset=".2" class="ring-stop-2"/><stop offset=".4" class="ring-stop-3"/><stop offset=".6" class="ring-stop-4"/><stop offset=".8" class="ring-stop-5"/><stop offset="1" class="ring-stop-6"/></linearGradient></defs>
+            <circle class="ring-track" cx="32" cy="32" r="26" fill="none" stroke-width="7"/>
+            {% if percent is not null %}
+                <circle class="ring-fill" cx="32" cy="32" r="26" fill="none" stroke="url(#ringGrad-{{ ring_id }})" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ percent }} 100" transform="rotate(-90 32 32)"/>
+            {% endif %}
+            <text x="32" y="37" text-anchor="middle">{{ percent is not null ? percent ~ ' %' : '–' }}</text>
+        </svg>
+        <span class="summary-text">
+            <span class="summary-eyebrow">{{ eyebrow }}</span>
+            <span class="summary-label">{{ title }}</span>
+            <span class="summary-sub">{{ sub }}</span>
+        </span>
+    </span>
+    {% if cta|default(null) %}
+        <a class="summary-cta" href="{{ cta.href }}">
+            <span>
+                <span class="summary-cta-label">{{ cta.label }}</span>
+                <span class="summary-cta-task">{{ cta.text }}</span>
+            </span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+    {% endif %}
+</{{ tag }}>

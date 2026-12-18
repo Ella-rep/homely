@@ -24,6 +24,7 @@ final class AppExtension extends AbstractExtension
             new TwigFunction('asset_v', $this->assetVersion(...)),
             new TwigFunction('current_foyer', $this->getCurrentFoyer(...)),
             new TwigFunction('shopping_pending_count', $this->getShoppingPendingCount(...)),
+            new TwigFunction('shopping_progress', $this->getShoppingProgress(...)),
         ];
     }
 
@@ -51,5 +52,23 @@ final class AppExtension extends AbstractExtension
         $foyer = $this->currentFoyer->get();
 
         return $foyer instanceof Foyer ? $this->shoppingItemRepository->countPendingByFoyer($foyer) : 0;
+    }
+
+    /**
+     * Avancement de la liste de courses du foyer actif : articles restants, déjà cochés, part cochée (null si liste vide).
+     *
+     * @return array{pending: int, checked: int, percent: int|null}
+     */
+    public function getShoppingProgress(): array
+    {
+        $foyer = $this->currentFoyer->get();
+        if (!$foyer instanceof Foyer) {
+            return ['pending' => 0, 'checked' => 0, 'percent' => null];
+        }
+        $pending = $this->shoppingItemRepository->countPendingByFoyer($foyer);
+        $checked = \count($this->shoppingItemRepository->findCheckedByFoyer($foyer));
+        $total = $pending + $checked;
+
+        return ['pending' => $pending, 'checked' => $checked, 'percent' => $total > 0 ? (int) round($checked / $total * 100) : null];
     }
 }
