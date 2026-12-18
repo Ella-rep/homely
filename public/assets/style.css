@@ -1873,3 +1873,21 @@ body:has(.tabbar) .app-footer {
     width: 100%;
     height: 100%;
 }
+
+/* Thème clair : fond de tuile pastel uni, pastille pastel + encre foncée (maquette). */
+:root[data-theme="light"] .room-tile,
+:root[data-theme="light"] .room-hero,
+:root[data-theme="light"] .room-chip {
+    --tile-bg: color-mix(in srgb, var(--room-color) 12%, #ffffff);
+    --chip-bg: color-mix(in srgb, var(--room-color) 38%, #ffffff);
+    --chip-fg: color-mix(in srgb, var(--room-color) 40%, #1a1033);
+}
+@supports (color: oklch(from red l c h)) {
+    :root[data-theme="light"] .room-tile,
+    :root[data-theme="light"] .room-hero,
+    :root[data-theme="light"] .room-chip {
+        --tile-bg: oklch(from var(--room-color) 0.965 calc(c * 0.2) h);
+        --chip-bg: oklch(from var(--room-color) 0.88 calc(c * 0.42) h);
+        --chip-fg: oklch(from var(--room-color) 0.38 calc(c * 0.8) h);
+    }
+}
