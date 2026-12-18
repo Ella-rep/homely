@@ -1,0 +1,26 @@
+{% set route = app.request.attributes.get('_route')|default('') %}
+{% if route starts with 'app_shopping' %}
+    {% set active = 'shopping' %}
+{% elseif route starts with 'app_settings' %}
+    {% set active = 'settings' %}
+{% elseif route starts with 'app_foyer' %}
+    {% set active = '' %}
+{% else %}
+    {% set active = 'home' %}
+{% endif %}
+{% set shoppingCount = shopping_pending_count() %}
+<nav class="tabbar" aria-label="Navigation principale">
+    <a href="{{ path('app_home') }}" class="tab{{ active == 'home' ? ' is-active' : '' }}"{% if active == 'home' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg>
+        <span>Accueil</span>
+    </a>
+    <a href="{{ path('app_shopping') }}" class="tab{{ active == 'shopping' ? ' is-active' : '' }}"{% if active == 'shopping' %} aria-current="page"{% endif %} aria-label="Courses{{ shoppingCount > 0 ? ' (' ~ shoppingCount ~ ' à acheter)' : '' }}">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2.5l2.3 11h10.4l2-8H6.5"/></svg>
+        <span>Courses</span>
+        {% if shoppingCount > 0 %}<span class="icon-badge" aria-hidden="true">{{ shoppingCount > 99 ? '99+' : shoppingCount }}</span>{% endif %}
+    </a>
+    <a href="{{ path('app_settings') }}" class="tab{{ active == 'settings' ? ' is-active' : '' }}"{% if active == 'settings' %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+        <span>Paramètres</span>
+    </a>
+</nav>

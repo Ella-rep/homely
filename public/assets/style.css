@@ -1,39 +1,52 @@
-/* Homely — palette « Iris » (clair + sombre). Un seul accent, neutres teintés,
+/* Homely — palette « Licorne » (clair + sombre, arc-en-ciel pastel). Un seul accent, neutres teintés,
    statuts toujours texte + fond + symbole. Les tuiles de pièce dérivent leur
    pastille / fond / texte de --room-color (oklch relatif, voir plus bas). */
 
 :root {
-    --bg: #1b2130;
-    --card: #252d40;
-    --card-hi: #2f3850;
-    --border: #3c4660;
-    --text: #edf1fa;
-    --text-muted: #a9b3cb;
-    --brand: #9fa8ff;
-    --brandsoft: #2e3768;
-    --onbrand: #121634;
+    --bg: #150f29;
+    --card: #21183d;
+    --card-hi: #2c2150;
+    --border: #3b2f66;
+    --text: #f6f0ff;
+    --text-muted: #bdb1e0;
+    --brand: #c9a7ff;
+    --brand-grad: linear-gradient(135deg, #ffb3d9, #c9a7ff);
+    --brandsoft: #352a63;
+    --onbrand: #1a1033;
 
-    --clean: #7fe3b2;
-    --clean-bg: #1e4a3e;
+    /* Arc-en-ciel licorne (pastel en sombre, saturé en clair). */
+    --rb-1: #ffa8d2;
+    --rb-2: #ffc79e;
+    --rb-3: #fff09e;
+    --rb-4: #a8f0c6;
+    --rb-5: #9ed8ff;
+    --rb-6: #c9a7ff;
+    --rainbow: linear-gradient(120deg, var(--rb-1), var(--rb-2), var(--rb-3), var(--rb-4), var(--rb-5), var(--rb-6));
+
+    --tabbar-bg: #1c1436;
+    --tab-active: #e3d2ff;
+
+    --clean: #8ff0c0;
+    --clean-bg: #17413a;
     --clean-bar: #4ccb8a;
-    --due: #ffd083;
-    --due-bg: #4f3f1b;
+    --due: #ffd88a;
+    --due-bg: #4a3a14;
     --due-bar: #f2b04c;
-    --overdue: #ffa8a8;
-    --overdue-bg: #5a2a34;
-    --overdue-bar: #ff6b6b;
+    --overdue: #ffb3c7;
+    --overdue-bg: #4a1d3a;
+    --overdue-bar: #ff6b8f;
 
     /* Statuts « clair » : utilisés sur les surfaces pastel (tuiles, cartes en retard) quel que soit le thème. */
-    --lt-text: #1b1930;
-    --lt-brand: #5b4bdb;
-    --lt-clean: #146c43;
-    --lt-clean-bg: #ddf4e7;
+    --lt-text: #241a45;
+    --lt-brand: #6b3fd4;
+    --lt-clean: #0e6a42;
+    --lt-clean-bg: #d9f6e6;
     --lt-clean-bar: #2fa66b;
-    --lt-due: #8a5300;
-    --lt-due-bg: #ffebc7;
+    --lt-due: #7a4a00;
+    --lt-due-bg: #fff0c2;
     --lt-due-bar: #e8a23b;
-    --lt-over: #b3261e;
-    --lt-over-bg: #fde3e1;
+    --lt-over: #a3122f;
+    --lt-over-bg: #ffe1e6;
     --lt-over-bar: #e5484d;
 
     /* Pièces : luminosité (l) et multiplicateur de chroma (c) appliqués à --room-color. */
@@ -50,38 +63,49 @@
     --radius-md: 18px;
     --radius-sm: 12px;
     --field-bg: rgba(255, 255, 255, 0.05);
-    --shadow-tile: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+    --shadow-tile: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -16px rgba(0, 0, 0, 0.7);
     color-scheme: dark;
 }
 
 /* Écran pièce en sombre : fond plus clair pour que les cartes pastel respirent. */
 :root[data-theme="dark"][data-page="room"] {
-    --bg: #303857;
-    --card: #3b4668;
-    --card-hi: #48547f;
-    --border: #55618f;
-    --text-muted: #c3cbe0;
+    --bg: #251b45;
+    --card: #30245a;
+    --card-hi: #3b2d70;
+    --border: #4a3a82;
+    --text-muted: #d0c6f0;
 }
 
 :root[data-theme="light"] {
-    --bg: #f3f0fb;
+    --bg: #f6f1ff;
     --card: #ffffff;
-    --card-hi: #ece8f8;
-    --border: #e0dbf0;
-    --text: #1b1930;
-    --text-muted: #5e5b78;
-    --brand: #5b4bdb;
-    --brandsoft: #e6e1ff;
+    --card-hi: #efe8ff;
+    --border: #e3d8fb;
+    --text: #241a45;
+    --text-muted: #5f5683;
+    --brand: #6b3fd4;
+    --brand-grad: #6b3fd4;
+    --brandsoft: #e9ddff;
     --onbrand: #ffffff;
 
-    --clean: #146c43;
-    --clean-bg: #ddf4e7;
+    --rb-1: #ff6fae;
+    --rb-2: #ff9a4d;
+    --rb-3: #f5c400;
+    --rb-4: #2fbf85;
+    --rb-5: #3aa0ff;
+    --rb-6: #8b5cf6;
+
+    --tabbar-bg: #ffffff;
+    --tab-active: #5a2fc2;
+
+    --clean: #0e6a42;
+    --clean-bg: #d9f6e6;
     --clean-bar: #2fa66b;
-    --due: #8a5300;
-    --due-bg: #ffebc7;
+    --due: #7a4a00;
+    --due-bg: #fff0c2;
     --due-bar: #e8a23b;
-    --overdue: #b3261e;
-    --overdue-bg: #fde3e1;
+    --overdue: #a3122f;
+    --overdue-bg: #ffe1e6;
     --overdue-bar: #e5484d;
 
     --tile-l: 0.965;
@@ -93,8 +117,8 @@
     --chipfg-l: 0.36;
     --chipfg-c: 0.73;
 
-    --field-bg: rgba(27, 25, 48, 0.04);
-    --shadow-tile: 0 1px 2px rgba(27, 25, 48, 0.06), 0 8px 24px -12px rgba(27, 25, 48, 0.18);
+    --field-bg: rgba(36, 26, 69, 0.04);
+    --shadow-tile: 0 1px 2px rgba(36, 26, 69, 0.06), 0 10px 24px -14px rgba(107, 63, 212, 0.35);
     color-scheme: light;
 }
 
@@ -1637,3 +1661,166 @@ dialog.sheet-dialog::backdrop {
 .shop-rayon-list li { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-top: 1px solid var(--border); }
 .shop-rayon-name { flex: 1 1 auto; font-weight: 600; }
 .shop-rayon-del { position: static; }
+
+
+/* =====================================================================
+   Licorne : dégradé de marque, bordure arc-en-ciel, barre d'onglets
+   ===================================================================== */
+
+.brand-mark,
+.fab,
+.btn-primary,
+.btn-check,
+.toast-btn,
+.icon-badge {
+    background: var(--brand-grad);
+}
+.brand-mark {
+    background: var(--rainbow);
+    color: #241a45;
+}
+
+.summary-card {
+    border: 2px solid transparent;
+    background: linear-gradient(var(--card), var(--card)) padding-box, var(--rainbow) border-box;
+}
+
+.hero-ring .ring-fill {
+    stroke: url(#ringGrad);
+}
+.ring-stop-1 { stop-color: var(--rb-1); }
+.ring-stop-2 { stop-color: var(--rb-2); }
+.ring-stop-3 { stop-color: var(--rb-3); }
+.ring-stop-4 { stop-color: var(--rb-4); }
+.ring-stop-5 { stop-color: var(--rb-5); }
+.ring-stop-6 { stop-color: var(--rb-6); }
+
+.fab {
+    bottom: calc(100px + env(safe-area-inset-bottom));
+}
+body:has(.tabbar) .app-footer {
+    padding-bottom: 112px;
+}
+
+.tabbar {
+    position: fixed;
+    z-index: 30;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: min(100%, 480px);
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+    background: var(--tabbar-bg);
+    border-top: 1px solid var(--border);
+}
+.tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 76px;
+    padding: 8px 18px;
+    border-radius: 18px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+}
+.tab:hover {
+    color: var(--text-muted);
+}
+.tab.is-active,
+.tab.is-active:hover {
+    background: var(--brandsoft);
+    color: var(--tab-active);
+}
+.tab .icon-badge {
+    top: 2px;
+    right: 14px;
+    border-color: var(--tabbar-bg);
+}
+.toast {
+    bottom: calc(108px + env(safe-area-inset-bottom));
+}
+
+/* Accueil : anneau « à jour » dans le résumé */
+.summary-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.summary-ring {
+    flex: 0 0 auto;
+}
+.summary-ring .ring-track {
+    stroke: var(--border);
+}
+.summary-ring .ring-fill {
+    stroke: url(#ringGrad);
+}
+.summary-ring text {
+    fill: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* ---------- Paillettes (décor, scintillement doux) ---------- */
+
+@keyframes twinkle {
+    from { opacity: 0.35; transform: scale(0.7); }
+}
+.tw {
+    display: block;
+    animation: twinkle 1.8s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+    .tw { animation: none; }
+}
+
+.summary-card {
+    position: relative;
+    overflow: hidden;
+}
+.summary-card .sparkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.sparkles .sp { position: absolute; }
+.sparkles .sp-1 { right: 106px; top: 10px; }
+.sparkles .sp-2 { right: 14px; top: 6px; }
+.sparkles .sp-3 { right: 20px; bottom: 8px; }
+.sparkles .sp-4 { left: 150px; bottom: 10px; }
+
+.room-tile {
+    position: relative;
+}
+.tile-sparkles {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    pointer-events: none;
+}
+
+.toast-sparkles {
+    position: relative;
+    display: inline-block;
+    width: 30px;
+    height: 22px;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+.toast-sparkles .sp { position: absolute; }
+.toast-sparkles .sp-a { left: 0; top: 4px; }
+.toast-sparkles .sp-b { left: 16px; top: 0; }
+.toast-sparkles .sp-c { left: 18px; top: 13px; }

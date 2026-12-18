@@ -1,6 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
+{% import 'partials/_sparkle.html.twig' as sp %}
 <div class="app-shell">
     {% include 'partials/_header.html.twig' %}
 
@@ -9,7 +10,7 @@
             {% for message in messages %}
                 {% if label == 'undo' %}
                     <form method="post" action="{{ path('app_task_undo', {id: message.id}) }}" class="toast" role="status" data-toast>
-                        <span class="toast-text">« {{ message.name }} » faite&nbsp;✓</span>
+                        <span class="toast-text"><span class="toast-sparkles" aria-hidden="true"><span class="sp sp-a">{{ sp.star(18, 3, 0) }}</span><span class="sp sp-b">{{ sp.star(11, 1, 0.4) }}</span><span class="sp sp-c">{{ sp.star(9, 5, 0.8) }}</span></span>« {{ message.name }} » faite&nbsp;✓</span>
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('undo_task') }}">
                         <input type="hidden" name="prev" value="{{ message.prev }}">
                         <button type="submit" class="toast-btn">Annuler</button>
@@ -24,6 +25,10 @@
     </main>
 
     {% block fab %}{% endblock %}
+
+    {% if app.user %}
+        {% include 'partials/_tabbar.html.twig' %}
+    {% endif %}
 
     <dialog id="confirmModal" class="sheet-dialog" aria-labelledby="confirmTitle">
         <div class="sheet">
