@@ -365,12 +365,18 @@
             form.querySelectorAll('input[name="category"]').forEach(function (radio) {
                 radio.checked = radio.value === current;
             });
+            var icon = btn.getAttribute('data-item-icon') || '';
+            form.querySelectorAll('input[name="icon"]').forEach(function (radio) {
+                radio.checked = radio.value === icon;
+            });
+            var picker = form.querySelector('.shop-icon-picker');
+            if (picker) picker.scrollTop = 0;
         });
     });
 })();
 
 (function () {
-    // Courses : recherche/suggestions en direct dans la barre d'ajout + filtre par rayon.
+    // Courses : recherche/suggestions en direct dans la barre d'ajout.
     var form = document.getElementById('shoppingAddForm');
     var dataEl = document.getElementById('shopSuggestData');
     if (!form || !dataEl) return;
@@ -407,7 +413,7 @@
         items.forEach(function (d) {
             var b = el('button', 'shop-sug-row');
             b.type = 'button';
-            b.appendChild(el('span', '', d.l));
+            b.appendChild(el('span', 'shop-sug-label', (d.i ? d.i + ' ' : '') + d.l));
             b.appendChild(el('span', 'shop-sug-meta', d.p ? 'Déjà dans la liste' : d.c));
             if (d.p) b.disabled = true; else b.addEventListener('click', function () { pick(d); });
             list.appendChild(b);
@@ -427,16 +433,6 @@
     input.addEventListener('focus', render);
     document.addEventListener('click', function (e) { if (!form.contains(e.target)) box.hidden = true; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.hidden = true; });
-
-    var radios = document.querySelectorAll('input[name="shopfilter"]');
-    function applyFilter() {
-        var v = '';
-        radios.forEach(function (r) { if (r.checked) v = r.value; });
-        document.querySelectorAll('.shop-block').forEach(function (b) {
-            b.hidden = v !== '' && b.getAttribute('data-cat') !== v;
-        });
-    }
-    radios.forEach(function (r) { r.addEventListener('change', applyFilter); });
 })();
 
 if ('serviceWorker' in navigator) {

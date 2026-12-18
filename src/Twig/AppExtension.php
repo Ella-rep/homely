@@ -3,8 +3,10 @@
 namespace App\Twig;
 
 use App\Entity\Foyer;
+use App\Entity\ShoppingItem;
 use App\Repository\ShoppingItemRepository;
 use App\Service\CurrentFoyer;
+use App\Service\ShoppingIcons;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -14,6 +16,7 @@ final class AppExtension extends AbstractExtension
         private readonly string $appVersion,
         private readonly CurrentFoyer $currentFoyer,
         private readonly ShoppingItemRepository $shoppingItemRepository,
+        private readonly ShoppingIcons $shoppingIcons,
     ) {
     }
 
@@ -25,6 +28,9 @@ final class AppExtension extends AbstractExtension
             new TwigFunction('current_foyer', $this->getCurrentFoyer(...)),
             new TwigFunction('shopping_pending_count', $this->getShoppingPendingCount(...)),
             new TwigFunction('shopping_progress', $this->getShoppingProgress(...)),
+            new TwigFunction('shopping_icon', fn (ShoppingItem $item): string => $this->shoppingIcons->forLabel($item->getLabel(), $item->getCategory(), $item->getIcon())),
+            new TwigFunction('shopping_category_icon', $this->shoppingIcons->forCategory(...)),
+            new TwigFunction('shopping_icon_library', $this->shoppingIcons->library(...)),
         ];
     }
 

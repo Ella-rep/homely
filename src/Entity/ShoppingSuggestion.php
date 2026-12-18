@@ -33,6 +33,10 @@ class ShoppingSuggestion
     #[ORM\Column(length: 40)]
     private string $category = 'Autre';
 
+    /** Emoji choisi par l'utilisateur ; null = icône automatique (mot-clé, sinon rayon). */
+    #[ORM\Column(length: 16, nullable: true)]
+    private ?string $icon = null;
+
     #[ORM\Column]
     private int $useCount = 0;
 
@@ -81,6 +85,18 @@ class ShoppingSuggestion
     public function setLabelKey(string $labelKey): static
     {
         $this->labelKey = $labelKey;
+
+        return $this;
+    }
+
+    public function getIcon(): ?string
+    {
+        return $this->icon;
+    }
+
+    public function setIcon(?string $icon): static
+    {
+        $this->icon = $icon;
 
         return $this;
     }
