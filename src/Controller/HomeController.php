@@ -37,7 +37,19 @@ final class HomeController extends AbstractController
     }
 
     #[Route('/', name: 'app_home', methods: ['GET'])]
-    public function index(): Response
+    public function home(): Response
+    {
+        return $this->render('home/index.html.twig', $this->menageData() + ['todayLabel' => $this->todayLabel()]);
+    }
+
+    #[Route('/menage', name: 'app_menage', methods: ['GET'])]
+    public function menage(): Response
+    {
+        return $this->render('home/menage.html.twig', $this->menageData() + ['todayLabel' => $this->todayLabel()]);
+    }
+
+    /** @return array<string, mixed> */
+    private function menageData(): array
     {
         $foyer = $this->currentFoyer();
         $rooms = $this->roomRepository->findBy(['foyer' => $foyer], ['position' => 'ASC']);
@@ -106,7 +118,7 @@ final class HomeController extends AbstractController
             $this->roomTypeRepository->findBy([], ['id' => 'ASC']),
         );
 
-        return $this->render('home/index.html.twig', [
+        return [
             'rooms' => $rooms,
             'summaryLabel' => $summaryLabel,
             'summarySub' => $summarySub,
@@ -115,7 +127,16 @@ final class HomeController extends AbstractController
             'roomTypes' => $roomTypes,
             'specialTasks' => $specialTasks,
             'urgentSpecial' => $urgentSpecial,
-        ]);
+        ];
+    }
+
+    private function todayLabel(): string
+    {
+        $days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+        $months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+        $now = new \DateTimeImmutable();
+
+        return sprintf('%s %d %s', $days[(int) $now->format('w')], (int) $now->format('j'), $months[(int) $now->format('n') - 1]);
     }
 
     #[Route('/rooms', name: 'app_room_create', methods: ['POST'])]
@@ -133,7 +154,7 @@ final class HomeController extends AbstractController
         if ($label === '') {
             $this->addFlash('error', 'Le nom de la pièce est obligatoire.');
 
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_menage');
         }
 
         $roomType = $roomTypeId > 0 ? $this->roomTypeRepository->find($roomTypeId) : null;
@@ -141,7 +162,7 @@ final class HomeController extends AbstractController
         if (!$roomType instanceof RoomType) {
             $this->addFlash('error', 'Type de pièce introuvable (catalogue non initialisé ?).');
 
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_menage');
         }
 
         $foyer = $this->currentFoyer();
@@ -149,7 +170,7 @@ final class HomeController extends AbstractController
         if ($this->roomRepository->findOneBy(['foyer' => $foyer, 'label' => $label]) instanceof Room) {
             $this->addFlash('error', sprintf('Une pièce "%s" existe déjà dans ton foyer.', $label));
 
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_menage');
         }
 
         $position = count($this->roomRepository->findBy(['foyer' => $foyer]));
@@ -167,7 +188,7 @@ final class HomeController extends AbstractController
 
         $this->addFlash('success', sprintf('Pièce "%s" créée.', $label));
 
-        return $this->redirectToRoute('app_home');
+        return $this->redirectToRoute('app_menage');
     }
 
     private function currentFoyer(): Foyer
