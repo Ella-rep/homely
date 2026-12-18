@@ -3,8 +3,6 @@
 {% block body %}
 {% import 'partials/_sparkle.html.twig' as sp %}
 <div class="app-shell">
-    {% include 'partials/_header.html.twig' %}
-
     <main class="content">
         {% for label, messages in app.flashes %}
             {% for message in messages %}

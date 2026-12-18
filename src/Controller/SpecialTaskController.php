@@ -38,7 +38,7 @@ final class SpecialTaskController extends AbstractController
         if ($label === '' || mb_strlen($label) > 255) {
             $this->addFlash('error', 'Le nom de la tâche est obligatoire (255 caractères max).');
 
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_menage');
         }
 
         $dueDate = null;
@@ -48,7 +48,7 @@ final class SpecialTaskController extends AbstractController
             if ($dueDate === false) {
                 $this->addFlash('error', 'Date d\'échéance invalide.');
 
-                return $this->redirectToRoute('app_home');
+                return $this->redirectToRoute('app_menage');
             }
         }
 
@@ -65,7 +65,7 @@ final class SpecialTaskController extends AbstractController
 
         $this->addFlash('success', sprintf('Tâche ponctuelle "%s" ajoutée.', $label));
 
-        return $this->redirectToRoute('app_home');
+        return $this->redirectToRoute('app_menage');
     }
 
     #[Route('/ponctuelles/{id}/update', name: 'app_special_task_update', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -78,7 +78,7 @@ final class SpecialTaskController extends AbstractController
         if ($label === '' || mb_strlen($label) > 255) {
             $this->addFlash('error', 'Le nom de la tâche est obligatoire (255 caractères max).');
 
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_menage');
         }
 
         $dueDate = null;
@@ -88,7 +88,7 @@ final class SpecialTaskController extends AbstractController
             if ($dueDate === false) {
                 $this->addFlash('error', 'Date d\'échéance invalide.');
 
-                return $this->redirectToRoute('app_home');
+                return $this->redirectToRoute('app_menage');
             }
         }
 
@@ -101,7 +101,7 @@ final class SpecialTaskController extends AbstractController
 
         $this->addFlash('success', sprintf('Tâche "%s" mise à jour.', $label));
 
-        return $this->redirectToRoute('app_home');
+        return $this->redirectToRoute('app_menage');
     }
 
     #[Route('/ponctuelles/{id}/complete', name: 'app_special_task_complete', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -125,7 +125,7 @@ final class SpecialTaskController extends AbstractController
         $this->entityManager->persist($log);
         $this->entityManager->flush();
 
-        return $this->redirectToRoute('app_home');
+        return $this->redirectToRoute('app_menage');
     }
 
     #[Route('/ponctuelles/{id}/delete', name: 'app_special_task_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -140,7 +140,7 @@ final class SpecialTaskController extends AbstractController
 
         $this->addFlash('success', sprintf('Tâche "%s" supprimée.', $label));
 
-        return $this->redirectToRoute('app_home');
+        return $this->redirectToRoute('app_menage');
     }
 
     private function findOrFail(int $id): SpecialTask

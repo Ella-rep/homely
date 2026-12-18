@@ -11,6 +11,14 @@ final class RoomCatalog
 {
     /** Libellé => hex (majuscules, forme canonique stockée en base). */
     public const PALETTE = [
+        // Palette « licorne » (maquette)
+        'Pêche' => '#FF9A4D',
+        'Lavande' => '#8B5CF6',
+        'Ciel' => '#3AA0FF',
+        'Bonbon' => '#FF6FAE',
+        'Pistache' => '#2FBF85',
+        'Citron' => '#F5C400',
+        // Anciennes couleurs (pièces existantes)
         'Abricot' => '#E8743B',
         'Cobalt' => '#5B7CFA',
         'Turquoise' => '#19A7B5',
@@ -21,16 +29,16 @@ final class RoomCatalog
         'Lilas' => '#8E78F0',
     ];
 
-    public const DEFAULT_COLOR = '#5B7CFA';
+    public const DEFAULT_COLOR = '#8B5CF6';
 
     /** Couleur suggérée par type de pièce (toujours une couleur de PALETTE). */
     private const COLORS = [
-        'cuisine' => '#E8743B',
-        'salon' => '#5B7CFA',
-        'salle de bain' => '#19A7B5',
-        'chambre' => '#C86BD8',
-        'wc' => '#3DB37A',
-        'bureau' => '#E6A91F',
+        'cuisine' => '#FF9A4D',
+        'salon' => '#8B5CF6',
+        'salle de bain' => '#3AA0FF',
+        'chambre' => '#FF6FAE',
+        'wc' => '#F5C400',
+        'bureau' => '#2FBF85',
     ];
 
     public static function colorFor(string $roomTypeLabel): string

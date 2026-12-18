@@ -4,7 +4,16 @@
 
 {% block content %}
 {% import 'partials/_sparkle.html.twig' as sp %}
-<div class="summary-card">
+{% set foyer = current_foyer() %}
+{% set shoppingCount = shopping_pending_count() %}
+<header class="pagehead">
+    <div>
+        <h1 class="display">Bonjour {{ app.user.pseudo }} <span class="pagehead-star">{{ sp.star(22, 2, 0) }}</span></h1>
+        <p class="pagehead-sub"><a href="{{ path('app_foyers') }}">{{ foyer ? foyer.name : 'Foyers' }}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a> · {{ todayLabel }}</p>
+    </div>
+</header>
+
+<section class="module-card summary-card" aria-label="Ménage">
     {% if cleanPercent == 100 %}
         <span class="sparkles" aria-hidden="true">
             <span class="sp sp-1">{{ sp.star(16, 2, 0) }}</span>
@@ -13,9 +22,17 @@
             <span class="sp sp-4">{{ sp.star(10, 4, 0.3) }}</span>
         </span>
     {% endif %}
+    <a class="module-head" href="{{ path('app_menage') }}">
+        <span class="module-title">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 4.5l-7 7"/><path d="M10.5 9.5l4 4-3.5 5c-1 1.3-3 1.5-6.5 1-.5-3.5-.3-5.5 1-6.5z"/><path d="M7 14l3 3"/></svg>
+            Ménage
+        </span>
+        <span class="module-link">Voir les pièces
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </span>
+    </a>
     <div class="summary-top">
         <div class="summary-text">
-            <div class="summary-eyebrow">Aujourd'hui</div>
             <div class="summary-label">{{ summaryLabel }}</div>
             <div class="summary-sub">{{ summarySub }}</div>
         </div>
@@ -37,7 +54,7 @@
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </a>
     {% elseif urgentSpecial %}
-        <a class="summary-cta" href="#special-title">
+        <a class="summary-cta" href="{{ path('app_menage') }}#special-title">
             <span>
                 <span class="summary-cta-label">À faire en premier</span>
                 <span class="summary-cta-task">{{ urgentSpecial.label }} · Unique</span>
@@ -45,96 +62,16 @@
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </a>
     {% endif %}
-</div>
+</section>
 
-{% include 'home/_special_tasks.html.twig' %}
-
-{% if rooms|length == 0 %}
-    <p class="empty-state">Aucune pièce pour l'instant.<br>Appuie sur + pour en créer une.</p>
-{% else %}
-    <div class="room-grid">
-        {% for room in rooms %}
-            <a href="{{ path('app_room_show', {id: room.id}) }}" class="room-tile" style="--room-color: {{ room.color }}">
-                <span class="tile-head">
-                    <span class="room-chip">{% include 'partials/_room_icon.html.twig' with {key: room_icon_key(room.label ~ ' ' ~ room.roomType.label)} %}</span>
-                    <span class="status-badge {{ room.status }}" title="{{ status_label(room.status) }}">{{ {clean: 'À jour', due_soon: 'Bientôt', overdue: 'En retard'}[room.status] }}</span>
-                </span>
-                {% if room.status == 'clean' and room.taskCount > 0 %}
-                    <span class="tile-sparkles" aria-hidden="true">{{ sp.star(10, 1, 0.9) }}{{ sp.star(16, 3, 0.2) }}</span>
-                {% endif %}
-                <span>
-                    <span class="tile-name">{{ room.label }}</span><br>
-                    <span class="tile-meta">{{ room.taskCount }} tâche{{ room.taskCount > 1 ? 's' : '' }}{% if room.overdueCount > 0 %} · {{ room.overdueCount }} en retard{% elseif room.dueSoonCount > 0 %} · {{ room.dueSoonCount }} bientôt{% endif %}</span>
-                </span>
-            </a>
-        {% endfor %}
-    </div>
-{% endif %}
-
-{% endblock %}
-
-{% block fab %}
-<button type="button" class="fab" data-open-modal="addChoiceModal" aria-label="Ajouter">
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-</button>
-
-<dialog id="addChoiceModal" class="sheet-dialog">
-    <div class="sheet">
-        <div class="sheet-handle"></div>
-        <h2>Nouveau</h2>
-        <button type="button" class="choice-row" data-open-modal="roomModal">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
-            <span><span class="choice-title">Pièce</span><span class="choice-sub">Ajouter une pièce à la maison</span></span>
-        </button>
-        <button type="button" class="choice-row" data-open-modal="specialTaskModal">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
-            <span><span class="choice-title">Tâche unique</span><span class="choice-sub">À faire une seule fois</span></span>
-        </button>
-        <div class="sheet-actions">
-            <button type="button" class="btn btn-ghost" data-close-modal>Annuler</button>
-        </div>
-    </div>
-</dialog>
-
-<dialog id="roomModal" class="sheet-dialog">
-    <form method="post" action="{{ path('app_room_create') }}" class="sheet">
-        <div class="sheet-handle"></div>
-        <h2>Nouvelle pièce</h2>
-        <div class="sheet-field">
-            <span id="roomTypeLabel">Suggestions</span>
-            {# Menu maison plutôt qu'un <select> natif : le popup natif du <select>
-               ne suit pas notre thème sombre sur Windows/Chrome (fond blanc,
-               texte illisible), et color-scheme ne suffit pas à le corriger.
-               Div (pas <label>) volontaire : un <label> qui englobe un widget
-               composite (bouton + listbox) fait que Chrome/Firefox renvoient
-               un clic fantôme au bouton après tout clic interne (comportement
-               natif de forward-to-control des <label>), ce qui rouvrait la
-               liste juste après sa fermeture -> l'app semblait ignorer le clic. #}
-            <div class="custom-select" data-room-catalog>
-                <button type="button" class="custom-select-trigger" data-custom-select-trigger aria-haspopup="listbox" aria-expanded="false" aria-labelledby="roomTypeLabel">
-                    <span data-custom-select-label>— Choisir un type de pièce (optionnel) —</span>
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-                </button>
-                <ul class="custom-select-list" role="listbox" data-custom-select-list hidden>
-                    <li role="option" data-value="" aria-selected="true">— Choisir un type de pièce (optionnel) —</li>
-                    {% for type in roomTypes %}
-                        <li role="option" data-id="{{ type.id }}" data-value="{{ type.label }}" data-color="{{ type.color }}" aria-selected="false">{{ type.label }}</li>
-                    {% endfor %}
-                </ul>
-            </div>
-        </div>
-        <label>Nom
-            <input name="name" id="roomNameInput" required maxlength="80" placeholder="Ex : Bureau">
-        </label>
-        {% include 'partials/_color_picker.html.twig' %}
-        <input type="hidden" name="roomTypeId" id="roomTypeIdInput" value="">
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token('add_room') }}">
-        <div class="sheet-actions">
-            <button type="button" class="btn btn-ghost" data-close-modal>Annuler</button>
-            <button type="submit" class="btn btn-primary">Créer</button>
-        </div>
-    </form>
-</dialog>
-
-{% include 'home/_special_task_modal.html.twig' %}
+<a class="module-card shop-module" href="{{ path('app_shopping') }}" aria-label="Courses{{ shoppingCount > 0 ? ' : ' ~ shoppingCount ~ ' à acheter' : '' }}">
+    <span class="shop-module-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2.5l2.3 11h10.4l2-8H6.5"/></svg>
+    </span>
+    <span class="shop-module-text">
+        <span class="module-title-plain">Courses</span>
+        <span class="module-sub">{% if shoppingCount > 0 %}{{ shoppingCount }} article{{ shoppingCount > 1 ? 's' : '' }} à acheter{% else %}Liste vide{% endif %}</span>
+    </span>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+</a>
 {% endblock %}
