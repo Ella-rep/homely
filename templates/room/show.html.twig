@@ -21,6 +21,7 @@
             </div>
             {% if room.taskCount > 0 %}
                 <svg class="hero-ring" viewBox="0 0 64 64" width="74" height="74" role="img" aria-label="{{ room.cleanPercent }} % des tâches à jour">
+                    <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="ring-stop-1"/><stop offset=".2" class="ring-stop-2"/><stop offset=".4" class="ring-stop-3"/><stop offset=".6" class="ring-stop-4"/><stop offset=".8" class="ring-stop-5"/><stop offset="1" class="ring-stop-6"/></linearGradient></defs>
                     <circle class="ring-track" cx="32" cy="32" r="26" fill="none" stroke-width="7"/>
                     <circle class="ring-fill" cx="32" cy="32" r="26" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ room.cleanPercent }} 100" transform="rotate(-90 32 32)"/>
                     <text x="32" y="37" text-anchor="middle">{{ room.cleanPercent }}%</text>

@@ -67,6 +67,16 @@ final class HomeController extends AbstractController
                 $specialUrgent = $specialTask;
             }
         }
+        // Part de tâches à jour (pièces + tâches ponctuelles) ; null s'il n'y a aucune tâche.
+        $totalTasks = count($allTasks) + count($specialTasks);
+        $cleanTotal = Dirtiness::countByStatus($allTasks, Dirtiness::STATUS_CLEAN);
+        foreach ($specialTasks as $specialTask) {
+            if ($specialTask->getStatus() === 'clean') {
+                ++$cleanTotal;
+            }
+        }
+        $cleanPercent = $totalTasks > 0 ? (int) round($cleanTotal / $totalTasks * 100) : null;
+
         // La tâche ponctuelle passe en « à faire en premier » si elle est en retard et pas la tâche de pièce, ou s'il n'y a que elle.
         if ($specialUrgent !== null && ($urgentTask === null
             || ($specialUrgent->getStatus() === 'overdue' && $urgentTask->getStatus() !== 'overdue'))) {
@@ -100,6 +110,7 @@ final class HomeController extends AbstractController
             'rooms' => $rooms,
             'summaryLabel' => $summaryLabel,
             'summarySub' => $summarySub,
+            'cleanPercent' => $cleanPercent,
             'urgentTask' => $urgentTask,
             'roomTypes' => $roomTypes,
             'specialTasks' => $specialTasks,

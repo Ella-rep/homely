@@ -1,0 +1,2 @@
+{# Paillette décorative (étoile à 4 branches). color = 1..6 (arc-en-ciel --rb-N), delay en secondes. #}
+{% macro star(size, color, delay) %}<svg class="tw" viewBox="0 0 24 24" width="{{ size }}" height="{{ size }}" aria-hidden="true" style="animation-delay: {{ delay }}s; fill: var(--rb-{{ color }})"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>{% endmacro %}
