@@ -41,6 +41,7 @@ final class SettingsController extends AbstractController
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly ValidatorInterface $validator,
+        private readonly string $vapidPublicKey,
     ) {
     }
 
@@ -53,6 +54,7 @@ final class SettingsController extends AbstractController
             'foyer' => $foyer,
             'members' => $foyer->getUsers()->toArray(),
             'rooms' => $this->roomRepository->findBy(['foyer' => $foyer], ['position' => 'ASC']),
+            'vapidPublicKey' => $this->vapidPublicKey,
         ]);
     }
 

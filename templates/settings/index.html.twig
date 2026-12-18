@@ -33,6 +33,27 @@
         </div>
     </section>
 
+    <section class="settings-section" id="pushSection" data-vapid-key="{{ vapidPublicKey }}" data-csrf="{{ csrf_token('push') }}">
+        <h2 class="settings-section-title">Notifications</h2>
+        <div class="member-list">
+            <div class="member-row foyer-row">
+                <span class="member-info">
+                    <span class="member-name">Notifications push</span><br>
+                    <span class="member-email" id="pushStatus">Vérification…</span>
+                </span>
+                <button type="button" class="btn btn-ghost" id="pushToggle" hidden>Activer</button>
+            </div>
+            <div class="member-row foyer-row" id="pushTestRow" hidden>
+                <span class="member-info">
+                    <span class="member-name">Tester</span><br>
+                    <span class="member-email">Envoie une notification à tes appareils</span>
+                </span>
+                <button type="button" class="btn btn-ghost" id="pushTest">Tester</button>
+            </div>
+        </div>
+        <p class="settings-hint">Tâches en retard (chaque matin) et articles ajoutés aux courses par les autres membres. Le chiffre sur l'icône = tâches en retard + articles à acheter. Sur iPhone : installe d'abord l'app (Partager → Sur l'écran d'accueil).</p>
+    </section>
+
     <section class="settings-section">
         <h2 class="settings-section-title">Code du foyer</h2>
         <div class="code-card">

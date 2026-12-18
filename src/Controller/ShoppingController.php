@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Repository\ShoppingItemRepository;
 use App\Repository\ShoppingSuggestionRepository;
 use App\Service\CurrentFoyer;
+use App\Service\PushNotifier;
 use App\Service\ShoppingCategories;
 use App\Service\ShoppingCatalog;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,6 +32,7 @@ final class ShoppingController extends AbstractController
         private readonly CurrentFoyer $currentFoyer,
         private readonly EntityManagerInterface $entityManager,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
+        private readonly PushNotifier $pushNotifier,
     ) {
     }
 
@@ -118,6 +120,15 @@ final class ShoppingController extends AbstractController
 
         $this->entityManager->persist($item);
         $this->entityManager->flush();
+
+        // Prévient les autres membres du foyer (envoyé après la réponse HTTP).
+        $this->pushNotifier->notify(
+            array_filter($foyer->getUsers()->toArray(), static fn (User $member): bool => $member->getId() !== $user->getId()),
+            'Courses',
+            sprintf('%s a ajouté %s', $user->getPseudo(), $label.($quantity !== '' ? sprintf(' (%s)', $quantity) : '')),
+            '/courses',
+            'shopping-'.$foyer->getId(),
+        );
 
         return $this->redirectToRoute('app_shopping');
     }

@@ -1,6 +1,6 @@
 'use strict';
 
-var VERSION = 'homely-v1';
+var VERSION = 'homely-v2';
 var STATIC_CACHE = VERSION + '-static';
 var SHELL = ['/offline.html', '/assets/style.css', '/assets/app.js', '/assets/icons/icon-192.png'];
 
@@ -52,4 +52,48 @@ self.addEventListener('fetch', function (event) {
             })
         );
     }
+});
+
+// Notifications push : affichage + pastille sur l'icône de l'app.
+self.addEventListener('push', function (event) {
+    var data = {};
+    try { data = event.data ? event.data.json() : {}; } catch (e) { data = {}; }
+
+    var options = {
+        body: data.body || '',
+        icon: '/assets/icons/icon-192.png',
+        badge: '/assets/icons/badge-96.png',
+        data: { url: data.url || '/' }
+    };
+    if (data.tag) {
+        options.tag = data.tag;
+        options.renotify = true;
+    }
+
+    var tasks = [self.registration.showNotification(data.title || 'Homely', options)];
+
+    var nav = self.navigator;
+    if (typeof data.badge === 'number' && nav && nav.setAppBadge) {
+        tasks.push((data.badge > 0 ? nav.setAppBadge(data.badge) : nav.clearAppBadge()).catch(function () {}));
+    }
+
+    event.waitUntil(Promise.all(tasks));
+});
+
+self.addEventListener('notificationclick', function (event) {
+    event.notification.close();
+    var target = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin).href;
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (windows) {
+            for (var i = 0; i < windows.length; i++) {
+                if (windows[i].url.indexOf(self.location.origin) === 0 && 'focus' in windows[i]) {
+                    return windows[i].focus().then(function (client) {
+                        return client.navigate ? client.navigate(target) : client;
+                    });
+                }
+            }
+            return self.clients.openWindow(target);
+        })
+    );
 });
