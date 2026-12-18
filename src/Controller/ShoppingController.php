@@ -60,7 +60,7 @@ final class ShoppingController extends AbstractController
         $pendingKeys = array_map(static fn (ShoppingItem $i): string => ShoppingCatalog::key($i->getLabel()), $pending);
         $history = $this->suggestionRepository->findAllByFoyer($foyer);
         // Données de recherche/suggestions (filtrées côté navigateur, rayon par défaut inclus).
-        $suggestions = array_map(static fn (ShoppingSuggestion $s): array => [
+        $suggestions = array_map(fn (ShoppingSuggestion $s): array => [
             'l' => $s->getLabel(),
             'c' => $s->getCategory(),
             'p' => \in_array($s->getLabelKey(), $pendingKeys, true),
