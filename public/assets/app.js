@@ -436,3 +436,9 @@
     }
     radios.forEach(function (r) { r.addEventListener('change', applyFilter); });
 })();
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
+}
