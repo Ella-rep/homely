@@ -77,6 +77,29 @@ docker compose exec app php bin/console app:load-demo-data   # foyer + user de d
 
 Ouvre `http://127.0.0.1:8000/` (ou le port défini par `APP_PORT`). Identifiants de démo : `demo@homely.app` / `demodemo`.
 
+## PWA et notifications push
+
+Homely est installable (manifest + service worker `public/sw.js`) et envoie des notifications push avec pastille sur l'icône : **tâches en retard** (chaque matin) et **article ajouté aux courses** par un autre membre du foyer. Pastille = tâches en retard + articles à acheter, effacée à l'ouverture de l'app.
+
+Mise en place (une fois) :
+
+```bash
+composer update minishlink/web-push                      # met à jour composer.lock
+docker compose exec app php bin/console doctrine:migrations:migrate --no-interaction
+docker compose exec app php bin/console app:push:generate-keys   # → copier les 3 lignes dans .env.local (serveur)
+docker compose up -d --force-recreate app                # relit .env.local
+```
+
+`VAPID_SUBJECT` doit être un `mailto:` ou une URL `https://` valide (Apple rejette sinon). Changer les clés plus tard oblige chaque appareil à se réabonner.
+
+Rappel quotidien des tâches en retard (cron de l'hôte, ex. 8h30) :
+
+```cron
+30 8 * * * docker exec homely_app php bin/console app:push:overdue-tasks
+```
+
+`--dry-run` affiche sans envoyer. Chaque utilisateur active les notifications sur chaque appareil depuis **Paramètres → Notifications** (bouton « Tester » inclus). iPhone : iOS ≥ 16.4 et app ajoutée à l'écran d'accueil.
+
 ## Pistes de suite
 
 - Historique visible dans l'UI (l'endpoint `task_logs` existe déjà côté API).

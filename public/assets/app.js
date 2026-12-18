@@ -442,3 +442,124 @@ if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(function () {});
     });
 }
+
+// À l'ouverture de l'app : on efface la pastille et les notifications déjà affichées.
+(function () {
+    function clearBadge() {
+        if (navigator.clearAppBadge) {
+            navigator.clearAppBadge().catch(function () {});
+        }
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.ready
+                .then(function (reg) { return reg.getNotifications(); })
+                .then(function (list) { list.forEach(function (n) { n.close(); }); })
+                .catch(function () {});
+        }
+    }
+    clearBadge();
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') { clearBadge(); }
+    });
+})();
+
+// Paramètres : activer / désactiver / tester les notifications push sur cet appareil.
+(function () {
+    var section = document.getElementById('pushSection');
+    if (!section) { return; }
+
+    var statusEl = document.getElementById('pushStatus');
+    var toggle = document.getElementById('pushToggle');
+    var testRow = document.getElementById('pushTestRow');
+    var testBtn = document.getElementById('pushTest');
+    var key = section.getAttribute('data-vapid-key');
+    var csrf = section.getAttribute('data-csrf');
+    var current = null;
+
+    function setStatus(text) { statusEl.textContent = text; }
+
+    if (!key) { setStatus('Non configurées sur le serveur.'); return; }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        setStatus("Indisponibles ici. Sur iPhone : ajoute d'abord Homely à l'écran d'accueil, puis rouvre l'app.");
+        return;
+    }
+
+    function keyToBytes(b64url) {
+        var pad = '='.repeat((4 - (b64url.length % 4)) % 4);
+        var raw = atob((b64url + pad).replace(/-/g, '+').replace(/_/g, '/'));
+        var bytes = new Uint8Array(raw.length);
+        for (var i = 0; i < raw.length; i++) { bytes[i] = raw.charCodeAt(i); }
+        return bytes;
+    }
+
+    function post(url, body) {
+        return fetch(url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+            body: JSON.stringify(body || {})
+        });
+    }
+
+    function render(sub) {
+        current = sub;
+        toggle.hidden = false;
+        testRow.hidden = !sub;
+        if (Notification.permission === 'denied') {
+            toggle.hidden = true;
+            setStatus('Bloquées : autorise-les dans les réglages du navigateur ou du téléphone.');
+        } else if (sub) {
+            toggle.textContent = 'Désactiver';
+            setStatus('Activées sur cet appareil.');
+        } else {
+            toggle.textContent = 'Activer';
+            setStatus('Désactivées sur cet appareil.');
+        }
+    }
+
+    function fail(message) { setStatus(message); toggle.disabled = false; }
+
+    function subscribe() {
+        // requestPermission doit être appelé directement dans le clic (exigé par iOS).
+        Notification.requestPermission().then(function (permission) {
+            if (permission !== 'granted') { render(null); return null; }
+            return navigator.serviceWorker.ready
+                .then(function (reg) {
+                    return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(key) });
+                })
+                .then(function (sub) {
+                    return post('/push/abonner', sub.toJSON()).then(function (res) {
+                        if (!res.ok) { return sub.unsubscribe().then(function () { throw new Error('refus'); }); }
+                        render(sub);
+                    });
+                });
+        }).then(function () { toggle.disabled = false; })
+          .catch(function () { fail("Activation impossible. Réessaie, ou vérifie que l'app est bien installée."); });
+    }
+
+    function unsubscribe() {
+        var sub = current;
+        post('/push/desabonner', { endpoint: sub.endpoint })
+            .then(function () { return sub.unsubscribe(); })
+            .then(function () { render(null); toggle.disabled = false; })
+            .catch(function () { fail('Désactivation impossible.'); });
+    }
+
+    toggle.addEventListener('click', function () {
+        toggle.disabled = true;
+        if (current) { unsubscribe(); } else { subscribe(); }
+    });
+
+    testBtn.addEventListener('click', function () {
+        testBtn.disabled = true;
+        post('/push/test').then(function (res) {
+            if (!res.ok) { return res.json().then(function (d) { throw new Error(d.error || 'erreur'); }); }
+            setStatus('Notification de test envoyée.');
+        }).catch(function (e) { setStatus('Test impossible : ' + e.message); })
+          .then(function () { testBtn.disabled = false; });
+    });
+
+    navigator.serviceWorker.ready
+        .then(function (reg) { return reg.pushManager.getSubscription(); })
+        .then(render)
+        .catch(function () { setStatus('Indisponibles pour le moment.'); });
+})();
