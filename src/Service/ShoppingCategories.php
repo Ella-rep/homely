@@ -75,6 +75,35 @@ final class ShoppingCategories
         return $label;
     }
 
+    /** Renomme un rayon (sauf « Autre ») ; articles et suggestions suivent. Renvoie le nouveau libellé ou null. */
+    public function rename(Foyer $foyer, string $label, string $newLabel): ?string
+    {
+        $label = $this->canonical($foyer, $label);
+        $newLabel = trim((string) preg_replace('/\s+/', ' ', $newLabel));
+        if ($label === null || $label === ShoppingCatalog::FALLBACK || $newLabel === '' || mb_strlen($newLabel) > self::MAX_LENGTH) {
+            return null;
+        }
+        if ($newLabel === $label) {
+            return $label;
+        }
+        // Nom déjà pris par un autre rayon (casse ignorée) : refus ; simple changement de casse du même rayon : OK.
+        $existing = $this->canonical($foyer, $newLabel);
+        if ($existing !== null && $existing !== $label) {
+            return null;
+        }
+
+        $this->entityManager->createQuery('UPDATE App\Entity\ShoppingCategory c SET c.label = :new WHERE c.foyer = :foyer AND c.label = :old')
+            ->setParameters(['new' => $newLabel, 'foyer' => $foyer, 'old' => $label])
+            ->execute();
+        foreach (['App\Entity\ShoppingItem', 'App\Entity\ShoppingSuggestion'] as $entity) {
+            $this->entityManager->createQuery("UPDATE $entity e SET e.category = :new WHERE e.foyer = :foyer AND e.category = :old")
+                ->setParameters(['new' => $newLabel, 'foyer' => $foyer, 'old' => $label])
+                ->execute();
+        }
+
+        return $newLabel;
+    }
+
     /** Supprime un rayon (sauf « Autre ») : ses articles et suggestions passent dans « Autre ». */
     public function remove(Foyer $foyer, string $label): bool
     {
@@ -95,18 +124,73 @@ final class ShoppingCategories
         return true;
     }
 
+    /** Change la teinte (0-359) d'un rayon ; false si rayon inconnu ou teinte invalide. */
+    public function setHue(Foyer $foyer, string $label, int $hue): bool
+    {
+        $label = $this->canonical($foyer, $label);
+        if ($label === null || $hue < 0 || $hue > 359) {
+            return false;
+        }
+        $this->labels($foyer);
+        $this->entityManager->createQuery('UPDATE App\Entity\ShoppingCategory c SET c.hue = :hue WHERE c.foyer = :foyer AND c.label = :label')
+            ->setParameters(['hue' => $hue, 'foyer' => $foyer, 'label' => $label])
+            ->execute();
+
+        return true;
+    }
+
+    /** Monte ou descend un rayon d'un cran (« Autre » reste en dernier). */
+    public function move(Foyer $foyer, string $label, string $direction): bool
+    {
+        $label = $this->canonical($foyer, $label);
+        if ($label === null || $label === ShoppingCatalog::FALLBACK || !\in_array($direction, ['up', 'down'], true)) {
+            return false;
+        }
+
+        $this->labels($foyer);
+        $rows = array_values(array_filter(
+            $this->repository->findByFoyer($foyer),
+            static fn (ShoppingCategory $c): bool => $c->getLabel() !== ShoppingCatalog::FALLBACK,
+        ));
+        $index = null;
+        foreach ($rows as $i => $row) {
+            if ($row->getLabel() === $label) {
+                $index = $i;
+            }
+        }
+        $target = $direction === 'up' ? $index - 1 : $index + 1;
+        if ($index === null || !isset($rows[$target])) {
+            return false;
+        }
+
+        [$rows[$index], $rows[$target]] = [$rows[$target], $rows[$index]];
+        foreach ($rows as $i => $row) {
+            $row->setPosition($i);
+        }
+        $this->entityManager->flush();
+
+        return true;
+    }
+
     /**
-     * Teinte (oklch) par rayon : valeur du catalogue pour les rayons d'origine, dérivée du nom sinon.
+     * Teinte (oklch) par rayon : choisie par l'utilisateur, sinon valeur du catalogue, sinon dérivée du nom.
      *
      * @param string[] $labels
      *
      * @return array<string, int>
      */
-    public function hues(array $labels): array
+    public function hues(Foyer $foyer, array $labels): array
     {
+        $custom = [];
+        foreach ($this->repository->findByFoyer($foyer) as $c) {
+            if ($c->getHue() !== null) {
+                $custom[$c->getLabel()] = $c->getHue();
+            }
+        }
+
         $hues = [];
         foreach ($labels as $label) {
-            $hues[$label] = ShoppingCatalog::HUES[$label] ?? crc32($label) % 360;
+            $hues[$label] = $custom[$label] ?? ShoppingCatalog::HUES[$label] ?? crc32($label) % 360;
         }
 
         return $hues;

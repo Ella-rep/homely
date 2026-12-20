@@ -22,8 +22,24 @@
         <ul class="shop-rayon-list">
             {% for c in categories %}
                 <li style="--h: {{ hues[c]|default(270) }}">
-                    <span class="shop-dot" aria-hidden="true"></span><span class="shop-rayon-name">{{ c }}</span>
+                    <span class="shop-dot" aria-hidden="true"></span>
                     {% if c != 'Autre' %}
+                        <form method="post" action="{{ path('app_shopping_category_rename') }}" class="shop-rayon-rename">
+                            <input type="hidden" name="name" value="{{ c }}">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('rename_shopping_category') }}">
+                            <input name="new_name" value="{{ c }}" required maxlength="40" class="shop-rayon-name" aria-label="Renommer le rayon {{ c }}" autocomplete="off">
+                        </form>
+                        <form method="post" action="{{ path('app_shopping_category_hue') }}" class="shop-rayon-hue">
+                            <input type="hidden" name="name" value="{{ c }}">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('hue_shopping_category') }}">
+                            <input type="range" name="hue" min="0" max="359" value="{{ hues[c]|default(270) }}" aria-label="Couleur du rayon {{ c }}">
+                        </form>
+                        <form method="post" action="{{ path('app_shopping_category_move') }}" class="shop-rayon-move">
+                            <input type="hidden" name="name" value="{{ c }}">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('move_shopping_category') }}">
+                            <button type="submit" name="direction" value="up" class="shop-tile-edit" aria-label="Monter {{ c }}"{% if loop.first %} disabled{% endif %}>↑</button>
+                            <button type="submit" name="direction" value="down" class="shop-tile-edit" aria-label="Descendre {{ c }}"{% if loop.revindex == 2 %} disabled{% endif %}>↓</button>
+                        </form>
                         <form method="post" action="{{ path('app_shopping_category_delete') }}" data-confirm="Supprimer le rayon « {{ c }} » ? Ses articles passeront dans « Autre »." data-confirm-label="Supprimer">
                             <input type="hidden" name="name" value="{{ c }}">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('delete_shopping_category') }}">
@@ -31,6 +47,8 @@
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                             </button>
                         </form>
+                    {% else %}
+                        <span class="shop-rayon-name">{{ c }}</span>
                     {% endif %}
                 </li>
             {% endfor %}
@@ -62,6 +80,10 @@
                 <span class="shop-newcat-label">Rayon</span>
                 {% include 'shopping/_category_chips.html.twig' with {prefix: 'add', auto: true, form: 'shoppingAddForm'} %}
                 <input name="new_category" form="shoppingAddForm" maxlength="40" class="shop-newcat-input" placeholder="Ou créer un rayon…" aria-label="Nouveau rayon" autocomplete="off">
+                <details class="shop-newicon" id="shopNewIcon">
+                    <summary><span class="shop-newcat-label">Icône</span><span class="shop-newicon-current" id="shopNewIconCurrent">Auto</span><span class="shop-chevron" aria-hidden="true"></span></summary>
+                    {% include 'shopping/_icon_picker.html.twig' %}
+                </details>
             </div>
         </div>
     </form>
@@ -73,7 +95,7 @@
 
     {% for category, items in groups %}
         <details class="shop-block" open data-cat="{{ category }}" style="--h: {{ hues[category]|default(270) }}">
-            <summary class="shopping-cat"><span class="shop-cat-icon" aria-hidden="true">{{ shopping_category_icon(category) }}</span><span class="shop-cat-name">{{ category }}</span><span class="shop-count">{{ items|length }}</span><span class="shop-chevron" aria-hidden="true"></span></summary>
+            <summary class="shopping-cat"><span class="shop-cat-icon" aria-hidden="true">{% include 'shopping/_emoji.html.twig' with {icon: shopping_category_icon(category), size: 22} only %}</span><span class="shop-cat-name">{{ category }}</span><span class="shop-count">{{ items|length }}</span><span class="shop-chevron" aria-hidden="true"></span></summary>
             <div class="shop-grid">
                 {% for item in items %}
                     {% include 'shopping/_item.html.twig' %}
@@ -84,7 +106,7 @@
 
     {% if checked|length > 0 %}
         <details class="shop-bought" open>
-            <summary><span class="shop-cat-icon" aria-hidden="true">✅</span><span class="shop-cat-name">Récemment acheté</span><span class="shop-count">{{ checked|length }}</span><span class="shop-chevron" aria-hidden="true"></span></summary>
+            <summary><span class="shop-cat-icon" aria-hidden="true">{% include 'shopping/_emoji.html.twig' with {icon: '✅', size: 22} only %}</span><span class="shop-cat-name">Récemment acheté</span><span class="shop-count">{{ checked|length }}</span><span class="shop-chevron" aria-hidden="true"></span></summary>
             <div class="shop-grid">
                 {% for item in checked %}
                     {% include 'shopping/_item.html.twig' %}
@@ -105,17 +127,7 @@
         {% include 'shopping/_category_chips.html.twig' with {prefix: 'edit', auto: false} %}
         <input name="new_category" maxlength="40" class="shop-newcat-input" placeholder="Ou créer un rayon…" aria-label="Nouveau rayon" autocomplete="off">
         <h3 class="shop-icon-title">Icône</h3>
-        <div class="shop-icon-picker" role="radiogroup" aria-label="Icône de l'article">
-            <label class="shop-icon-auto"><input type="radio" name="icon" value="" checked><span>Auto</span></label>
-            {% for group, icons in shopping_icon_library() %}
-                <p class="shop-icon-group">{{ group }}</p>
-                <div class="shop-icon-grid">
-                    {% for icon in icons %}
-                        <label class="shop-icon-opt"><input type="radio" name="icon" value="{{ icon }}"><span>{{ icon }}</span></label>
-                    {% endfor %}
-                </div>
-            {% endfor %}
-        </div>
+        {% include 'shopping/_icon_picker.html.twig' %}
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('category_shopping_item') }}">
         <div class="sheet-actions sheet-actions-split">
             <button type="submit" form="shoppingDelForm" class="btn btn-ghost shop-del-btn">Supprimer</button>

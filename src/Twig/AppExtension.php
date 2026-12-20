@@ -4,9 +4,12 @@ namespace App\Twig;
 
 use App\Entity\Foyer;
 use App\Entity\ShoppingItem;
+use App\Entity\User;
 use App\Repository\ShoppingItemRepository;
+use App\Service\BadgeCounter;
 use App\Service\CurrentFoyer;
 use App\Service\ShoppingIcons;
+use Symfony\Bundle\SecurityBundle\Security;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -17,6 +20,8 @@ final class AppExtension extends AbstractExtension
         private readonly CurrentFoyer $currentFoyer,
         private readonly ShoppingItemRepository $shoppingItemRepository,
         private readonly ShoppingIcons $shoppingIcons,
+        private readonly BadgeCounter $badgeCounter,
+        private readonly Security $security,
     ) {
     }
 
@@ -26,10 +31,12 @@ final class AppExtension extends AbstractExtension
             new TwigFunction('app_version', $this->getAppVersion(...)),
             new TwigFunction('asset_v', $this->assetVersion(...)),
             new TwigFunction('current_foyer', $this->getCurrentFoyer(...)),
+            new TwigFunction('app_badge_count', $this->getAppBadgeCount(...)),
             new TwigFunction('shopping_pending_count', $this->getShoppingPendingCount(...)),
             new TwigFunction('shopping_progress', $this->getShoppingProgress(...)),
             new TwigFunction('shopping_icon', fn (ShoppingItem $item): string => $this->shoppingIcons->forLabel($item->getLabel(), $item->getCategory(), $item->getIcon())),
             new TwigFunction('shopping_category_icon', $this->shoppingIcons->forCategory(...)),
+            new TwigFunction('emoji_code', $this->shoppingIcons->code(...)),
             new TwigFunction('shopping_icon_library', $this->shoppingIcons->library(...)),
         ];
     }
@@ -50,6 +57,14 @@ final class AppExtension extends AbstractExtension
     public function getCurrentFoyer(): ?Foyer
     {
         return $this->currentFoyer->get();
+    }
+
+    /** Pastille de l'icône de l'app : articles restant à acheter, tous foyers de l'utilisateur confondus. */
+    public function getAppBadgeCount(): int
+    {
+        $user = $this->security->getUser();
+
+        return $user instanceof User ? $this->badgeCounter->forUser($user) : 0;
     }
 
     /** Nombre d'articles restant à acheter dans le foyer actif (pastille de l'icône courses). */

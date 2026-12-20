@@ -3,6 +3,7 @@
   "short_name": "Homely",
   "description": "Tâches ménagères et courses à plusieurs, par foyer.",
   "lang": "fr",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

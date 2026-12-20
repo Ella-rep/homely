@@ -2,7 +2,7 @@
     <form method="post" action="{{ path('app_shopping_toggle', {id: item.id}) }}" class="shop-tile-form">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('toggle_shopping_item') }}">
         <button type="submit" class="shop-tile-btn" aria-pressed="{{ item.checked ? 'true' : 'false' }}">
-            <span class="shop-tile-icon" aria-hidden="true">{{ shopping_icon(item) }}</span>
+            <span class="shop-tile-icon" aria-hidden="true">{% include 'shopping/_emoji.html.twig' with {icon: shopping_icon(item), size: 28} only %}</span>
             <span class="shop-tile-name">{{ item.label }}</span>
             {% if item.quantity %}<span class="shop-tile-qty">{{ item.quantity }}</span>{% endif %}
             {% if item.checked %}

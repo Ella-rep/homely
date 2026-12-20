@@ -64,7 +64,7 @@ final class ShoppingController extends AbstractController
             'l' => $s->getLabel(),
             'c' => $s->getCategory(),
             'p' => \in_array($s->getLabelKey(), $pendingKeys, true),
-            'i' => $this->icons->forLabel($s->getLabel(), $s->getCategory(), $s->getIcon()),
+            'i' => $this->icons->code($this->icons->forLabel($s->getLabel(), $s->getCategory(), $s->getIcon())),
         ], $history);
 
         return $this->render('shopping/index.html.twig', [
@@ -73,7 +73,7 @@ final class ShoppingController extends AbstractController
             'checked' => $this->itemRepository->findCheckedByFoyer($foyer),
             'categories' => $labels,
             'suggestions' => $suggestions,
-            'hues' => $this->categories->hues($labels),
+            'hues' => $this->categories->hues($foyer, $labels),
         ]);
     }
 
@@ -208,6 +208,40 @@ final class ShoppingController extends AbstractController
         if ($this->categories->add($this->foyer(), (string) $request->request->get('name')) === null) {
             $this->addFlash('error', sprintf('Nom de rayon obligatoire (%d caractères max).', ShoppingCategories::MAX_LENGTH));
         }
+
+        return $this->redirectToRoute('app_shopping');
+    }
+
+    #[Route('/courses/rayons/renommer', name: 'app_shopping_category_rename', methods: ['POST'])]
+    public function renameCategory(Request $request): Response
+    {
+        $this->checkCsrf('rename_shopping_category', $request);
+
+        if ($this->categories->rename($this->foyer(), (string) $request->request->get('name'), (string) $request->request->get('new_name')) === null) {
+            $this->addFlash('error', 'Renommage impossible (nom vide, déjà pris, ou rayon « Autre »).');
+        }
+
+        return $this->redirectToRoute('app_shopping');
+    }
+
+    #[Route('/courses/rayons/couleur', name: 'app_shopping_category_hue', methods: ['POST'])]
+    public function hueCategory(Request $request): Response
+    {
+        $this->checkCsrf('hue_shopping_category', $request);
+
+        if (!$this->categories->setHue($this->foyer(), (string) $request->request->get('name'), (int) $request->request->get('hue'))) {
+            $this->addFlash('error', 'Couleur invalide.');
+        }
+
+        return $this->redirectToRoute('app_shopping');
+    }
+
+    #[Route('/courses/rayons/deplacer', name: 'app_shopping_category_move', methods: ['POST'])]
+    public function moveCategory(Request $request): Response
+    {
+        $this->checkCsrf('move_shopping_category', $request);
+
+        $this->categories->move($this->foyer(), (string) $request->request->get('name'), (string) $request->request->get('direction'));
 
         return $this->redirectToRoute('app_shopping');
     }
