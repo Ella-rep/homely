@@ -397,6 +397,8 @@
         input.value = d.l;
         var auto = form.querySelector('input[name="category"][value=""]');
         if (auto) auto.checked = true;
+        var autoIcon = form.querySelector('input[name="icon"][value=""]');
+        if (autoIcon) { autoIcon.checked = true; autoIcon.dispatchEvent(new Event('change', { bubbles: true })); }
         if (form.requestSubmit) form.requestSubmit(); else form.submit();
     }
     function render() {
@@ -413,7 +415,14 @@
         items.forEach(function (d) {
             var b = el('button', 'shop-sug-row');
             b.type = 'button';
-            b.appendChild(el('span', 'shop-sug-label', (d.i ? d.i + ' ' : '') + d.l));
+            var lab = el('span', 'shop-sug-label');
+            if (d.i) {
+                var im = document.createElement('img');
+                im.className = 'emoji'; im.width = 22; im.height = 22; im.alt = ''; im.src = '/assets/icons/emoji/' + d.i + '.svg';
+                lab.appendChild(im);
+            }
+            lab.appendChild(document.createTextNode(d.l));
+            b.appendChild(lab);
             b.appendChild(el('span', 'shop-sug-meta', d.p ? 'Déjà dans la liste' : d.c));
             if (d.p) b.disabled = true; else b.addEventListener('click', function () { pick(d); });
             list.appendChild(b);
@@ -429,6 +438,16 @@
         newCat.hidden = !isNew;
         box.hidden = list.children.length === 0 && newCat.hidden;
     }
+    // Aperçu de l'icône choisie dans le panneau « nouvel article ».
+    var current = document.getElementById('shopNewIconCurrent');
+    form.querySelectorAll('input[name="icon"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            if (!current) return;
+            current.textContent = '';
+            var img = radio.parentNode.querySelector('img');
+            if (radio.value && img) { current.appendChild(img.cloneNode(true)); } else { current.textContent = 'Auto'; }
+        });
+    });
     input.addEventListener('input', render);
     input.addEventListener('focus', render);
     document.addEventListener('click', function (e) { if (!form.contains(e.target)) box.hidden = true; });
@@ -441,22 +460,25 @@ if ('serviceWorker' in navigator) {
     });
 }
 
-// À l'ouverture de l'app : on efface la pastille et les notifications déjà affichées.
+// Pastille de l'icône : reflète les articles restants (courses) ; on ferme seulement les notifications déjà affichées.
 (function () {
-    function clearBadge() {
-        if (navigator.clearAppBadge) {
-            navigator.clearAppBadge().catch(function () {});
+    function sync() {
+        var count = parseInt(document.body.getAttribute('data-app-badge') || '0', 10) || 0;
+        if (navigator.setAppBadge) {
+            (count > 0 ? navigator.setAppBadge(count) : navigator.clearAppBadge()).catch(function () {});
         }
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.ready
                 .then(function (reg) { return reg.getNotifications(); })
-                .then(function (list) { list.forEach(function (n) { n.close(); }); })
+                .then(function (list) {
+                    list.forEach(function (n) { n.close(); });
+                })
                 .catch(function () {});
         }
     }
-    clearBadge();
+    sync();
     document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'visible') { clearBadge(); }
+        if (document.visibilityState === 'visible') { sync(); }
     });
 })();
 
@@ -560,4 +582,25 @@ if ('serviceWorker' in navigator) {
         .then(function (reg) { return reg.pushManager.getSubscription(); })
         .then(render)
         .catch(function () { setStatus('Indisponibles pour le moment.'); });
+})();
+
+(function () {
+    // Courses : renommage d'un rayon en place (Entrée ou sortie du champ si le nom a changé).
+    document.querySelectorAll('.shop-rayon-rename input[name="new_name"]').forEach(function (input) {
+        var initial = input.value;
+        input.addEventListener('change', function () {
+            if (input.value.trim() !== '' && input.value !== initial && input.form) {
+                input.form.requestSubmit ? input.form.requestSubmit() : input.form.submit();
+            }
+        });
+    });
+})();
+
+(function () {
+    // Courses : la couleur d'un rayon s'enregistre au relâchement du curseur.
+    document.querySelectorAll('.shop-rayon-hue input[type="range"]').forEach(function (range) {
+        range.addEventListener('change', function () {
+            if (range.form) { range.form.requestSubmit ? range.form.requestSubmit() : range.form.submit(); }
+        });
+    });
 })();

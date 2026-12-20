@@ -1,0 +1,12 @@
+{# Sélecteur d'icône : radios name="icon" (« Auto » = icône devinée par mot-clé, sinon celle du rayon) #}
+<div class="shop-icon-picker" role="radiogroup" aria-label="Icône de l'article">
+    <label class="shop-icon-auto"><input type="radio" name="icon" value="" checked><span>Auto</span></label>
+    {% for group, icons in shopping_icon_library() %}
+        <p class="shop-icon-group">{{ group }}</p>
+        <div class="shop-icon-grid">
+            {% for icon in icons %}
+                <label class="shop-icon-opt"><input type="radio" name="icon" value="{{ icon }}"><span>{% include 'shopping/_emoji.html.twig' with {icon: icon, size: 28} only %}</span></label>
+            {% endfor %}
+        </div>
+    {% endfor %}
+</div>
