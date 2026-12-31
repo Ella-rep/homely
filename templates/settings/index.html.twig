@@ -33,6 +33,24 @@
         </div>
     </section>
 
+    <section class="settings-section">
+        <h2 class="settings-section-title">Mode vacances</h2>
+        <form method="post" action="{{ path('app_settings_vacation') }}" class="member-list">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('vacation') }}">
+            <div class="member-row foyer-row">
+                <span class="member-info">
+                    <span class="member-name">{{ foyer.currentVacation ? 'En vacances depuis le ' ~ foyer.currentVacation.startedAt|date('d/m') : 'Pause des tâches' }}</span><br>
+                    <span class="member-email">Pour tout le foyer</span>
+                </span>
+                {% if foyer.currentVacation %}
+                    <button type="submit" name="action" value="end" class="btn btn-primary">Je suis de retour</button>
+                {% else %}
+                    <button type="submit" name="action" value="start" class="btn btn-ghost">Je pars</button>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+
     <section class="settings-section" id="pushSection" data-vapid-key="{{ vapidPublicKey }}" data-csrf="{{ csrf_token('push') }}">
         <h2 class="settings-section-title">Notifications</h2>
         <div class="member-list">

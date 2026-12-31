@@ -1,0 +1,5 @@
+{% set household = household|default(current_foyer()) %}
+{% set vacation = household ? household.currentVacation : null %}
+{% if vacation %}
+    <a class="flash vacation-banner" href="{{ path('app_settings') }}">🏖️ En vacances depuis le {{ vacation.startedAt|date('d/m') }} · tâches en pause</a>
+{% endif %}

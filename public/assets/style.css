@@ -349,6 +349,11 @@ body:has(.fab) .app-footer {
     transform: translateY(-6px);
 }
 
+.vacation-banner {
+    display: block;
+    text-decoration: none;
+}
+
 /* ---------- Résumé du jour ---------- */
 
 .summary-card {
