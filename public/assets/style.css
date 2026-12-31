@@ -2036,3 +2036,74 @@ img.emoji { display: inline-block; vertical-align: middle; object-fit: contain; 
 .shop-newicon-current img.emoji { width: 22px; height: 22px; }
 .shop-newicon .shop-icon-picker { max-height: 26vh; margin-top: 8px; }
 
+/* ---------- Aide ménage et boutons « À faire » / « Fait » ---------- */
+
+.task-help,
+.task-help-slot {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+}
+.task-help {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--brand);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.task-help-text {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+    line-height: 1.55;
+}
+.sheet textarea {
+    font-family: inherit;
+    font-size: 15px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--field-bg);
+    color: var(--text);
+    resize: vertical;
+}
+.sheet textarea:focus {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+}
+.sheet label[hidden],
+.sheet .btn[hidden] {
+    display: none;
+}
+.task-done-btn {
+    flex: 0 0 auto;
+    width: 62px;
+    height: 58px;
+    border: 2px dashed var(--brand);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--brand);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+.task-done-btn.is-done {
+    border: 2px solid var(--lt-clean);
+    background: var(--lt-clean);
+    color: #fff;
+}
+.task-done-btn:active {
+    transform: scale(0.94);
+}
+

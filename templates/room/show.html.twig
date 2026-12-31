@@ -104,4 +104,16 @@
     </form>
 </dialog>
 {% include 'room/_task_edit_modal.html.twig' %}
+
+<dialog id="taskHelpModal" class="sheet-dialog" aria-labelledby="taskHelpTitle">
+    <div class="sheet sheet-tall">
+        <div class="sheet-handle"></div>
+        <h2 id="taskHelpTitle"></h2>
+        <p class="field-hint" id="taskHelpSource"></p>
+        <p class="task-help-text" id="taskHelpText"></p>
+        <div class="sheet-actions">
+            <button type="button" class="btn btn-ghost" data-close-modal>Fermer</button>
+        </div>
+    </div>
+</dialog>
 {% endblock %}

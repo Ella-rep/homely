@@ -1,5 +1,17 @@
+{% set help = helps[roomTask.task.id] %}
+{% set done = roomTask.status == 'clean' and roomTask.lastDoneAt is not null %}
 <div class="task-card {{ roomTask.status }}">
-    <span class="task-glyph {{ roomTask.status }}" aria-hidden="true"></span>
+    {% if help.text is not empty %}
+        <button type="button" class="task-help" aria-label="Aide pour « {{ roomTask.label }} »"
+            data-open-modal="taskHelpModal"
+            data-help-title="{{ roomTask.label }}"
+            data-help-text="{{ help.text }}"
+            data-help-source="{{ help.custom ? 'Recette de votre foyer' : 'Recette de base' }}">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/></svg>
+        </button>
+    {% else %}
+        <span class="task-help-slot" aria-hidden="true"></span>
+    {% endif %}
     <div class="task-main">
         <div class="task-name-row">
             <span class="task-name">{{ roomTask.label }}</span>
@@ -9,7 +21,9 @@
                 data-delete-url="{{ path('app_room_task_delete', {id: roomTask.id}) }}"
                 data-task-name="{{ roomTask.label }}"
                 data-task-frequency="{{ roomTask.frequencyDays }}"
-                data-task-last-done="{{ roomTask.lastDoneAt ? roomTask.lastDoneAt|date('Y-m-d') : '' }}">
+                data-task-last-done="{{ roomTask.lastDoneAt ? roomTask.lastDoneAt|date('Y-m-d') : '' }}"
+                data-task-help="{{ help.text }}"
+                data-task-help-resettable="{{ help.custom and help.hasDefault ? '1' : '' }}">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
         </div>
@@ -20,9 +34,16 @@
     </div>
     <form method="post" action="{{ path('app_task_complete', {id: roomTask.id}) }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('complete_task') }}">
-        <button type="submit" class="btn-check">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg>
-            <span class="sr-only">C'est fait : {{ roomTask.label }}</span>
+        <button type="submit" class="task-done-btn{{ done ? ' is-done' }}">
+            {% if done %}
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg>
+                <span aria-hidden="true">Fait</span>
+                <span class="sr-only">Fait, enregistrer un nouveau passage : {{ roomTask.label }}</span>
+            {% else %}
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>
+                <span aria-hidden="true">À faire</span>
+                <span class="sr-only">Marquer comme fait : {{ roomTask.label }}</span>
+            {% endif %}
         </button>
     </form>
 </div>

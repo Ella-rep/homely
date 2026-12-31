@@ -274,6 +274,9 @@
     var frequencyInput = document.getElementById('taskEditFrequency');
     var lastDoneInput = document.getElementById('taskEditLastDone');
     var deleteBtn = document.getElementById('taskEditDelete');
+    var helpField = document.getElementById('taskEditHelpField');
+    var helpInput = document.getElementById('taskEditHelp');
+    var helpReset = document.getElementById('taskEditHelpReset');
 
     editButtons.forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -284,6 +287,15 @@
             nameInput.value = btn.getAttribute('data-task-name') || '';
             frequencyInput.value = btn.getAttribute('data-task-frequency') || '7';
             lastDoneInput.value = btn.getAttribute('data-task-last-done') || '';
+
+            // Aide : seulement depuis la page d'une pièce (le bouton porte data-task-help).
+            var help = btn.getAttribute('data-task-help');
+            if (helpInput) {
+                helpField.hidden = help === null;
+                helpInput.disabled = help === null;
+                helpInput.value = help || '';
+                helpReset.hidden = !btn.getAttribute('data-task-help-resettable');
+            }
         });
     });
 
@@ -604,3 +616,15 @@ if ('serviceWorker' in navigator) {
         });
     });
 })();
+
+(function () {
+    // Aide ménage : remplit le panneau depuis le bouton ampoule.
+    document.querySelectorAll('.task-help').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('taskHelpTitle').textContent = btn.getAttribute('data-help-title');
+            document.getElementById('taskHelpSource').textContent = btn.getAttribute('data-help-source');
+            document.getElementById('taskHelpText').textContent = btn.getAttribute('data-help-text');
+        });
+    });
+})();
+
