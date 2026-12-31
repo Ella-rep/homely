@@ -47,10 +47,15 @@ class Foyer
     #[ORM\OneToMany(mappedBy: 'foyer', targetEntity: Room::class)]
     private Collection $rooms;
 
+    /** @var Collection<int, VacationPeriod> */
+    #[ORM\OneToMany(mappedBy: 'foyer', targetEntity: VacationPeriod::class, cascade: ['persist'])]
+    private Collection $vacationPeriods;
+
     public function __construct()
     {
         $this->users = new ArrayCollection();
         $this->rooms = new ArrayCollection();
+        $this->vacationPeriods = new ArrayCollection();
         $this->createdAt = new DateTimeImmutable();
     }
 
@@ -119,5 +124,42 @@ class Foyer
     public function getRooms(): Collection
     {
         return $this->rooms;
+    }
+
+    /**
+     * @return Collection<int, VacationPeriod>
+     */
+    public function getVacationPeriods(): Collection
+    {
+        return $this->vacationPeriods;
+    }
+
+    public function getCurrentVacation(): ?VacationPeriod
+    {
+        foreach ($this->vacationPeriods as $period) {
+            if ($period->getEndedAt() === null) {
+                return $period;
+            }
+        }
+
+        return null;
+    }
+
+    /** Sans effet si le foyer est déjà en vacances. */
+    public function startVacation(DateTimeImmutable $at): void
+    {
+        if ($this->getCurrentVacation() === null) {
+            $this->vacationPeriods->add(new VacationPeriod($this, $at));
+        }
+    }
+
+    /** Ferme toutes les périodes ouvertes (double départ simultané compris). */
+    public function endVacation(DateTimeImmutable $at): void
+    {
+        foreach ($this->vacationPeriods as $period) {
+            if ($period->getEndedAt() === null) {
+                $period->end($at);
+            }
+        }
     }
 }

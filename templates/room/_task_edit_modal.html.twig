@@ -12,6 +12,11 @@
         <label>Dernier nettoyage
             <input name="lastDoneAt" id="taskEditLastDone" type="date">
         </label>
+        <label id="taskEditHelpField" hidden>Aide / recette
+            <textarea name="help" id="taskEditHelp" rows="5" maxlength="2000" disabled></textarea>
+            <span class="field-hint">Partagée par les pièces de même type de votre foyer.</span>
+        </label>
+        <button type="submit" class="btn btn-ghost" name="resetHelp" value="1" id="taskEditHelpReset" hidden>Revenir à la recette de base</button>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('update_task') }}">
         <div class="sheet-actions sheet-actions-split">
             <button type="button" class="btn btn-ghost btn-danger" id="taskEditDelete">Supprimer</button>

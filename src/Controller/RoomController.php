@@ -11,6 +11,7 @@ use App\Repository\RoomRepository;
 use App\Repository\RoomTaskRepository;
 use App\Repository\TaskRepository;
 use App\Service\Dirtiness;
+use App\Service\TaskHelpBook;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -35,6 +36,7 @@ final class RoomController extends AbstractController
         private readonly TaskRepository $taskRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
+        private readonly TaskHelpBook $taskHelpBook,
     ) {
     }
 
@@ -47,6 +49,7 @@ final class RoomController extends AbstractController
             'room' => $room,
             'groupedTasks' => Dirtiness::groupByStatus($room->getRoomTasks()->toArray()),
             'catalogTasks' => $this->availableCatalogTasks($room),
+            'helps' => $this->taskHelpBook->forRoomTasks($room->getFoyer(), $room->getRoomTasks()->toArray()),
         ]);
     }
 
@@ -246,6 +249,13 @@ final class RoomController extends AbstractController
 
         $roomTask->setFrequencyDays(max(1, (int) $request->request->get('frequencyDays', 7)));
         $roomTask->setLastDoneAt($lastDoneAt);
+
+        // Le champ d'aide est absent (désactivé) quand la modale est ouverte depuis les paramètres.
+        if ($request->request->has('resetHelp')) {
+            $this->taskHelpBook->reset($room->getFoyer(), $roomTask->getTask());
+        } elseif ($request->request->has('help')) {
+            $this->taskHelpBook->save($room->getFoyer(), $roomTask->getTask(), (string) $request->request->get('help'));
+        }
         $this->entityManager->flush();
 
         $this->addFlash('success', sprintf('Tâche "%s" mise à jour.', $roomTask->getLabel()));

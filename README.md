@@ -7,7 +7,9 @@ Backend **Symfony 7.2 + API Platform 3 (PHP 8.4, PostgreSQL 16)**, frontend **Tw
 ## Fonctionnalités
 
 - **Ménage** : pièces et tâches récurrentes avec fréquence, statut (À jour / Bientôt / En retard), progression et libellé d'échéance. Validation d'une tâche en un tap (✓), avec toast « Annuler » pendant 15 minutes.
+- **Aides ménage** : ampoule sur une tâche = recette. Base commune fournie par le catalogue, modifiable par foyer (retour à la base possible). Bouton « À faire », puis « Fait » tant que la tâche validée est à jour.
 - **Tâches ponctuelles** : tâches uniques du foyer (notes, échéance optionnelle), affichées sur la page Ménage.
+- **Mode vacances** : « Je pars » / « Je suis de retour » dans Paramètres, pour tout le foyer. Les jours d'absence ne comptent pas dans le vieillissement des tâches ; les échéances des tâches ponctuelles ne bougent pas.
 - **Courses** : liste partagée par rayons personnalisables (ajout, renommage, couleur, ordre, suppression), icônes/emojis par article, quantité libre, autocomplétion et raccourcis issus de l'historique, « Vider les cochés ».
 - **Foyers** : un utilisateur peut appartenir à plusieurs foyers, avec code d'invitation, foyer actif, quitter / supprimer.
 - **PWA et notifications push** : installable, pastille sur l'icône, rappel quotidien des tâches en retard, alerte à l'ajout d'un article par un autre membre.
@@ -42,6 +44,8 @@ Chaque utilisateur ne voit que les données des foyers dont il est membre (`Room
 - **RoomTask** : tâche choisie dans une pièce — `room`, `task`, `frequencyDays`, `lastDoneAt` (unique `room`+`task`) + champs calculés `status`, `progressPercent`, `dueLabel`.
 - **TaskLog** : historique — `roomTask`, `doneAt`, `doneBy`. Supprimé en cascade avec sa RoomTask (pas de soft delete).
 - **SpecialTask** : tâche ponctuelle — `foyer`, `label`, `notes`, `dueDate`, `doneAt`, avec **SpecialTaskLog** (`doneAt`, `doneBy`).
+- **VacationPeriod** : `foyer`, `startedAt`, `endedAt` (vide = en cours). Déduite par `Dirtiness` ; `lastDoneAt` n'est jamais modifié.
+- **TaskHelp** : aide d'un `foyer` pour une `Task` du catalogue (remplace `Task.defaultHelp` ; vide = aucune aide).
 - **ShoppingCategory** : rayon du foyer — `label` (unique par foyer), `position`, `hue`.
 - **ShoppingItem** : `foyer`, `label`, `quantity` (libre), `category`, `icon`, `addedBy`, `checkedAt`, `checkedBy`. Cochés = dans le panier, supprimés via « Vider les cochés ».
 - **ShoppingSuggestion** : historique des articles du foyer (`label`, `category`, `useCount`) pour l'autocomplétion, les raccourcis et le rayon par défaut ; survit à « Vider les cochés ».
@@ -68,6 +72,7 @@ Chaque utilisateur ne voit que les données des foyers dont il est membre (`Room
 | `POST /courses/rayons/ajouter`, `/renommer`, `/couleur`, `/deplacer`, `/supprimer` | Gestion des rayons |
 | `GET /parametres` | Thème, notifications, code du foyer, membres, pièces, tâches |
 | `POST /parametres/membres`, `/parametres/pieces/{id}/couleur`, `/parametres/taches/{id}`, `/parametres/taches/{id}/supprimer` | Actions des paramètres |
+| `POST /parametres/vacances` | Démarrer / terminer le mode vacances du foyer |
 | `POST /push/abonner`, `/push/desabonner`, `/push/test` | Abonnement push de l'appareil |
 
 ## API (JSON, API Platform)

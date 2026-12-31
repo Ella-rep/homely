@@ -58,6 +58,30 @@ final class SettingsController extends AbstractController
         ]);
     }
 
+    #[Route('/parametres/vacances', name: 'app_settings_vacation', methods: ['POST'])]
+    public function vacation(Request $request): Response
+    {
+        $token = new CsrfToken('vacation', (string) $request->request->get('_csrf_token'));
+        if (!$this->csrfTokenManager->isTokenValid($token)) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $foyer = $this->currentFoyer();
+        $action = $request->request->get('action');
+
+        if ($action === 'start') {
+            $foyer->startVacation(new \DateTimeImmutable());
+            $this->entityManager->flush();
+            $this->addFlash('success', 'Bonnes vacances ! Les tâches sont en pause.');
+        } elseif ($action === 'end') {
+            $foyer->endVacation(new \DateTimeImmutable());
+            $this->entityManager->flush();
+            $this->addFlash('success', 'Bon retour ! Les tâches reprennent.');
+        }
+
+        return $this->redirectToRoute('app_settings');
+    }
+
     #[Route('/parametres/membres', name: 'app_settings_add_member', methods: ['POST'])]
     public function addMember(Request $request): Response
     {

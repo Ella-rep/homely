@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\RoomTask;
+use App\Entity\VacationPeriod;
 use DateTimeImmutable;
 
 /**
@@ -25,9 +26,31 @@ final class Dirtiness
     public static function daysSinceReference(RoomTask $task, ?DateTimeImmutable $now = null): int
     {
         $now ??= new DateTimeImmutable();
-        $diff = self::referenceDate($task)->diff($now);
+        $reference = self::referenceDate($task);
+        $paused = self::pausedSeconds($task, $reference, $now);
 
-        return (int) $diff->days;
+        return (int) $reference->diff($now->modify(sprintf('-%d seconds', $paused)))->days;
+    }
+
+    /** Temps passé en vacances entre la date de référence et maintenant. */
+    private static function pausedSeconds(RoomTask $task, DateTimeImmutable $reference, DateTimeImmutable $now): int
+    {
+        $periods = $task->getRoom()?->getFoyer()?->getVacationPeriods()->toArray() ?? [];
+        usort($periods, static fn (VacationPeriod $a, VacationPeriod $b): int => $a->getStartedAt() <=> $b->getStartedAt());
+
+        // Les périodes qui se chevauchent ne sont comptées qu'une fois.
+        $paused = 0;
+        $countedUntil = $reference;
+        foreach ($periods as $period) {
+            $from = max($countedUntil, $period->getStartedAt());
+            $to = min($now, $period->getEndedAt() ?? $now);
+            if ($to > $from) {
+                $paused += $to->getTimestamp() - $from->getTimestamp();
+                $countedUntil = $to;
+            }
+        }
+
+        return $paused;
     }
 
     public static function ratio(RoomTask $task, ?DateTimeImmutable $now = null): float

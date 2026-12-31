@@ -53,6 +53,15 @@ class Task
     #[Assert\Positive]
     private int $defaultFrequencyDays = 7;
 
+    /** Recette de base commune à tous les foyers ; surchargée par TaskHelp. */
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $defaultHelp = null;
+
+    public function getDefaultHelp(): ?string
+    {
+        return $this->defaultHelp;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

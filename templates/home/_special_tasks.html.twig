@@ -5,7 +5,6 @@
         <div class="task-list">
             {% for task in specialTasks %}
                 <div class="task-card {{ task.status }}">
-                    <span class="task-glyph {{ task.status }}" aria-hidden="true"></span>
                     <div class="task-main">
                         <div class="task-name-row">
                             <span class="task-name">{{ task.label }}</span>
@@ -29,9 +28,10 @@
                     </div>
                     <form method="post" action="{{ path('app_special_task_complete', {id: task.id}) }}">
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('complete_special_task') }}">
-                        <button type="submit" class="btn-check">
-                            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg>
-                            <span class="sr-only">C'est fait : {{ task.label }}</span>
+                        <button type="submit" class="task-done-btn">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>
+                            <span aria-hidden="true">À faire</span>
+                            <span class="sr-only">Marquer comme fait : {{ task.label }}</span>
                         </button>
                     </form>
                 </div>

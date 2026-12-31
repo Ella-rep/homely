@@ -21,3 +21,5 @@ init.sh
 .env.local
 install_service.sh
 Makefile
+
+/docs
