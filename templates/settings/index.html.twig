@@ -33,6 +33,13 @@
         </div>
     </section>
 
+    {% if is_granted('ROLE_ADMIN') %}
+        <section class="settings-section">
+            <h2 class="settings-section-title">Administration</h2>
+            <a href="{{ path('app_admin') }}" class="btn btn-ghost">Gérer les utilisateurs</a>
+        </section>
+    {% endif %}
+
     <section class="settings-section">
         <h2 class="settings-section-title">Mode vacances</h2>
         <form method="post" action="{{ path('app_settings_vacation') }}" class="member-list">
@@ -156,6 +163,8 @@
             {% endif %}
         {% endfor %}
     </section>
+
+    {% include 'partials/_delete_account.html.twig' %}
 </div>
 
 <dialog id="roomColorModal" class="sheet-dialog">

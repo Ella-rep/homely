@@ -23,3 +23,7 @@ install_service.sh
 Makefile
 
 /docs
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

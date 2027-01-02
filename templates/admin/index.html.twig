@@ -1,0 +1,104 @@
+{% extends 'app.html.twig' %}
+
+{% block title %}Administration · Homely{% endblock %}
+
+{% block content %}
+<div class="room-detail">
+    <a href="{{ path('app_settings') }}" class="back-btn" aria-label="Retour">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>
+    </a>
+
+    <h1 class="settings-title display">Administration</h1>
+
+    <section class="settings-section kpi-grid">
+        {% for label, value in kpis %}
+            <div class="code-card">
+                <div class="code-card-value">{{ value }}</div>
+                <div class="member-email">{{ label }}</div>
+            </div>
+        {% endfor %}
+    </section>
+
+    <section class="settings-section">
+        <h2 class="settings-section-title">Utilisateurs</h2>
+
+        <form method="get" action="{{ path('app_admin') }}" class="auth-form account-form">
+            <label>Rechercher
+                <input type="search" name="q" value="{{ search }}" placeholder="Pseudo ou e-mail">
+            </label>
+        </form>
+
+        <div class="member-list">
+            {% for user in users %}
+                <div class="member-row admin-row">
+                    <span class="member-avatar">{{ user.pseudo|slice(0, 1)|upper }}</span>
+                    <span class="member-info">
+                        <span class="member-name">{{ user.pseudo }}{% if user.isAdmin %} <span class="member-you">· admin</span>{% endif %}{% if user.id == app.user.id %} <span class="member-you">(toi)</span>{% endif %}</span><br>
+                        <span class="member-email">{{ user.email }} · depuis le {{ user.createdAt|date('d/m/Y') }}</span>
+                    </span>
+                    {% if user.id != app.user.id %}
+                        <span class="admin-actions">
+                            <form method="post" action="{{ path('app_admin_role', {id: user.id}) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}">
+                                <button type="submit" class="btn btn-ghost">{{ user.isAdmin ? 'Retirer admin' : 'Rendre admin' }}</button>
+                            </form>
+                            <form method="post" action="{{ path('app_admin_reset', {id: user.id}) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}">
+                                <button type="submit" class="btn btn-ghost">Lien de reset</button>
+                            </form>
+                            <form method="post" action="{{ path('app_admin_delete', {id: user.id}) }}" data-confirm="Supprimer le compte de {{ user.pseudo }} ?" data-confirm-label="Supprimer">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}">
+                                <button type="submit" class="btn btn-danger-solid">Supprimer</button>
+                            </form>
+                        </span>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="settings-hint">Aucun compte trouvé.</p>
+            {% endfor %}
+        </div>
+
+        {% if pages > 1 %}
+            <p class="settings-hint pager">
+                {% if page > 1 %}<a href="{{ path('app_admin', {q: search, page: page - 1}) }}">← Précédent</a>{% endif %}
+                <span>Page {{ page }} / {{ pages }}</span>
+                {% if page < pages %}<a href="{{ path('app_admin', {q: search, page: page + 1}) }}">Suivant →</a>{% endif %}
+            </p>
+        {% endif %}
+    </section>
+
+    <section class="settings-section">
+        <h2 class="settings-section-title">Créer un compte</h2>
+        <form method="post" action="{{ path('app_admin_create') }}" class="code-card auth-form account-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}">
+            <label>Email <input type="email" name="email" required autocomplete="off"></label>
+            <label>Pseudo <input type="text" name="pseudo" required maxlength="60" autocomplete="off"></label>
+            <label>Mot de passe <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+            <button type="submit" class="btn btn-primary">Créer</button>
+        </form>
+    </section>
+
+    <section class="settings-section">
+        <h2 class="settings-section-title">Journal</h2>
+        <div class="member-list">
+            {% for log in logs %}
+                <div class="member-row">
+                    <span class="member-info">
+                        <span class="member-name">{{ log.action }} : {{ log.targetEmail }}</span><br>
+                        <span class="member-email">{{ log.createdAt|date('d/m/Y H:i') }} · par {{ log.adminEmail }}</span>
+                    </span>
+                </div>
+            {% else %}
+                <p class="settings-hint">Aucune action pour l'instant.</p>
+            {% endfor %}
+        </div>
+        {% if logPages > 1 %}
+            <p class="settings-hint pager">
+                {% if logPage > 1 %}<a href="{{ path('app_admin', {q: search, page: page, journal: logPage - 1}) }}">← Plus récent</a>{% endif %}
+                <span>Page {{ logPage }} / {{ logPages }}</span>
+                {% if logPage < logPages %}<a href="{{ path('app_admin', {q: search, page: page, journal: logPage + 1}) }}">Plus ancien →</a>{% endif %}
+            </p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

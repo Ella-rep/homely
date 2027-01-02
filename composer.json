@@ -2,7 +2,7 @@
     "name": "elodie/homely",
     "description": "Homely \u2014 (gestion des t\u00e2ches m\u00e9nag\u00e8res), backend Symfony + API Platform",
     "type": "project",
-    "version": "3.3.0",
+    "version": "3.4.0",
     "license": "proprietary",
     "require": {
         "php": ">=8.2",
@@ -19,6 +19,7 @@
         "symfony/dotenv": "7.2.*",
         "symfony/flex": "^2",
         "symfony/framework-bundle": "7.2.*",
+        "symfony/mailer": "7.2.*",
         "symfony/runtime": "7.2.*",
         "symfony/security-bundle": "7.2.*",
         "symfony/twig-bundle": "7.2.*",
@@ -27,6 +28,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^3.6",
+        "phpunit/phpunit": "^11",
         "symfony/maker-bundle": "^1.61"
     },
     "config": {

@@ -1,0 +1,12 @@
+<section class="settings-section">
+    <h2 class="settings-section-title">Supprimer mon compte</h2>
+    <form method="post" action="{{ path('app_account_delete') }}" class="code-card auth-form account-form"
+          data-confirm="Supprimer définitivement ton compte ?" data-confirm-label="Supprimer">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('account_delete') }}">
+        <label>Ton mot de passe
+            <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn btn-danger-solid">Supprimer mon compte</button>
+        <p class="settings-hint">Les foyers où tu es seul·e sont supprimés. Ceux que tu as créés avec d'autres membres leur sont transmis.</p>
+    </form>
+</section>

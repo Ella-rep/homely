@@ -34,6 +34,12 @@ Dans **Paramètres**, on peut aussi **créer directement le compte d'un membre**
 
 Chaque utilisateur ne voit que les données des foyers dont il est membre (`RoomController::denyUnlessSameFoyer`).
 
+### Mot de passe, suppression, administration
+
+- **Mot de passe oublié** : lien par e-mail (30 min, usage unique). Renseigner `MAILER_DSN`, `MAILER_FROM` et `DEFAULT_URI` (adresse publique de l'app) dans `.env.local`.
+- **Supprimer mon compte** (Paramètres) : les foyers sans autre membre sont supprimés, les autres sont transmis au compte le plus ancien.
+- **Administration** (`/admin`) : premier admin avec `docker compose exec app php bin/console app:user:promote <email>`.
+
 ## Modèle de données
 
 - **Foyer** : `name`, `inviteCode` (unique), `owner` — regroupe des `User` (many-to-many) et des `Room`.

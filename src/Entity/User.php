@@ -49,6 +49,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\InverseJoinColumn(name: 'foyer_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private Collection $foyers;
 
+    /** Empreinte SHA-256 du jeton « mot de passe oublié » (jamais le jeton lui-même). */
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $resetTokenHash = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $resetTokenExpiresAt = null;
+
     #[ORM\Column]
     private DateTimeImmutable $createdAt;
 
@@ -116,6 +123,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function isAdmin(): bool
+    {
+        return \in_array('ROLE_ADMIN', $this->roles, true);
+    }
+
     public function getPassword(): string
     {
         return $this->password;
@@ -148,6 +160,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function removeFoyer(Foyer $foyer): static
     {
         $this->foyers->removeElement($foyer);
+
+        return $this;
+    }
+
+    public function getResetTokenHash(): ?string
+    {
+        return $this->resetTokenHash;
+    }
+
+    public function getResetTokenExpiresAt(): ?DateTimeImmutable
+    {
+        return $this->resetTokenExpiresAt;
+    }
+
+    public function setResetToken(?string $hash, ?DateTimeImmutable $expiresAt): static
+    {
+        $this->resetTokenHash = $hash;
+        $this->resetTokenExpiresAt = $expiresAt;
 
         return $this;
     }

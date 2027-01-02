@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  */
 final class RequireFoyerSubscriber implements EventSubscriberInterface
 {
-    private const ALLOWED_ROUTES = ['app_foyers', 'app_foyer_create', 'app_foyer_join', 'app_logout', 'app_login'];
+    private const ALLOWED_ROUTES = ['app_foyers', 'app_foyer_create', 'app_foyer_join', 'app_logout', 'app_login', 'app_account_delete', 'app_forgot_password', 'app_reset_password'];
 
     public function __construct(
         private readonly Security $security,
@@ -36,7 +36,7 @@ final class RequireFoyerSubscriber implements EventSubscriberInterface
         }
 
         $route = (string) $event->getRequest()->attributes->get('_route', '');
-        if ($route === '' || str_starts_with($route, '_') || in_array($route, self::ALLOWED_ROUTES, true)) {
+        if ($route === '' || str_starts_with($route, '_') || str_starts_with($route, 'app_admin') || in_array($route, self::ALLOWED_ROUTES, true)) {
             return;
         }
 

@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mot de passe oublié · Homely{% endblock %}
+
+{% block body %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <h1 class="display">Mot de passe oublié</h1>
+        <p class="auth-sub">Reçois un lien pour en choisir un nouveau.</p>
+        <form method="post" class="auth-form account-form">
+            <label>Email
+                <input type="email" name="email" required autofocus autocomplete="email">
+            </label>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('forgot_password') }}">
+            <button type="submit" class="btn btn-primary btn-block">Envoyer le lien</button>
+        </form>
+        <p class="auth-switch"><a href="{{ path('app_login') }}">Retour à la connexion</a></p>
+    </div>
+</div>
+{% endblock %}
