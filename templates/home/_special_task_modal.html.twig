@@ -8,6 +8,7 @@
         <label>Notes (optionnel)
             <input name="notes" maxlength="500" placeholder="Ex : appeler la mairie avant">
         </label>
+        {% include 'partials/_points_field.html.twig' with {id: 'specialAddPoints'} %}
         <label>Échéance (optionnel)
             <input name="dueDate" type="date">
         </label>
@@ -29,6 +30,7 @@
         <label>Notes (optionnel)
             <input name="notes" id="specialEditNotes" maxlength="500">
         </label>
+        {% include 'partials/_points_field.html.twig' with {id: 'specialEditPoints'} %}
         <label>Échéance (optionnel)
             <input name="dueDate" id="specialEditDue" type="date">
         </label>

@@ -21,13 +21,14 @@
                 data-delete-url="{{ path('app_room_task_delete', {id: roomTask.id}) }}"
                 data-task-name="{{ roomTask.label }}"
                 data-task-frequency="{{ roomTask.frequencyDays }}"
+                data-task-points="{{ roomTask.points }}"
                 data-task-last-done="{{ roomTask.lastDoneAt ? roomTask.lastDoneAt|date('Y-m-d') : '' }}"
                 data-task-help="{{ help.text }}"
                 data-task-help-resettable="{{ help.custom and help.hasDefault ? '1' : '' }}">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
         </div>
-        <div class="task-label"><span class="sr-only">{{ status_label(roomTask.status) }} : </span>{{ roomTask.dueLabel }}</div>
+        <div class="task-label"><span class="sr-only">{{ status_label(roomTask.status) }} : </span>{{ roomTask.dueLabel }} · {{ roomTask.points }} pt{{ roomTask.points > 1 ? 's' : '' }}</div>
         <div class="progress-track" role="progressbar" aria-label="Avancement vers l'échéance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ roomTask.progressPercent }}">
             <div class="progress-fill {{ roomTask.status }}" style="width: {{ roomTask.progressPercent }}%"></div>
         </div>

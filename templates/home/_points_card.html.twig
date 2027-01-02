@@ -1,0 +1,19 @@
+<section class="settings-section points-card" aria-labelledby="points-title">
+    <h2 class="settings-section-title" id="points-title">Points</h2>
+    <div class="code-card">
+        <table class="points-table">
+            <thead>
+                <tr><th scope="col">Membre</th><th scope="col">Semaine</th><th scope="col">Total</th></tr>
+            </thead>
+            <tbody>
+                {% for row in ranking %}
+                    <tr>
+                        <th scope="row">{{ loop.first and row.week > 0 ? '👑 ' : '' }}{{ row.pseudo }}{% if row.id == app.user.id %} <span class="member-you">(toi)</span>{% endif %}</th>
+                        <td>{{ row.week }}</td>
+                        <td>{{ row.total }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

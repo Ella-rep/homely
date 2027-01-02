@@ -8,6 +8,7 @@ use App\Entity\RoomTask;
 use App\Entity\TaskLog;
 use App\Entity\User;
 use App\Repository\RoomTaskRepository;
+use App\Service\PointBook;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -27,6 +28,7 @@ final class RoomTaskCompleteProcessor implements ProcessorInterface
         private readonly RoomTaskRepository $roomTaskRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly Security $security,
+        private readonly PointBook $pointBook,
     ) {
     }
 
@@ -54,6 +56,7 @@ final class RoomTaskCompleteProcessor implements ProcessorInterface
 
         $this->entityManager->persist($log);
         $this->entityManager->flush();
+        $this->pointBook->award($user, $roomTask, $now);
 
         return $roomTask;
     }

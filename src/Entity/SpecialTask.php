@@ -40,6 +40,9 @@ class SpecialTask
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $dueDate = null;
 
+    #[ORM\Column(type: Types::SMALLINT, options: ['default' => 1])]
+    private int $points = 1;
+
     #[ORM\Column(nullable: true)]
     private ?DateTimeImmutable $doneAt = null;
 
@@ -106,6 +109,18 @@ class SpecialTask
     public function setDueDate(?DateTimeImmutable $dueDate): static
     {
         $this->dueDate = $dueDate;
+
+        return $this;
+    }
+
+    public function getPoints(): int
+    {
+        return $this->points;
+    }
+
+    public function setPoints(int $points): static
+    {
+        $this->points = $points;
 
         return $this;
     }

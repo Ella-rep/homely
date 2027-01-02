@@ -77,6 +77,14 @@ class RoomTask
     #[Assert\Positive]
     private int $frequencyDays = 7;
 
+    #[ORM\Column(type: 'smallint', options: ['default' => 1])]
+    #[Groups(['room_task:read', 'room_task:write'])]
+    #[Assert\Range(min: 1, max: 3)]
+    private int $points = 1;
+
+    /** Évite que setTask() écrase un barème fourni avant la tâche (ordre des champs de l'API). */
+    private bool $pointsChosen = false;
+
     #[ORM\Column(nullable: true)]
     #[Groups(['room_task:read'])]
     #[ApiProperty(writable: false)]
@@ -126,6 +134,9 @@ class RoomTask
     public function setTask(?Task $task): static
     {
         $this->task = $task;
+        if ($this->id === null && !$this->pointsChosen && $task !== null) {
+            $this->points = $task->getDefaultPoints();
+        }
 
         return $this;
     }
@@ -144,6 +155,19 @@ class RoomTask
     public function setFrequencyDays(int $frequencyDays): static
     {
         $this->frequencyDays = $frequencyDays;
+
+        return $this;
+    }
+
+    public function getPoints(): int
+    {
+        return $this->points;
+    }
+
+    public function setPoints(int $points): static
+    {
+        $this->points = $points;
+        $this->pointsChosen = true;
 
         return $this;
     }

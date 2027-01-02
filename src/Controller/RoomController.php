@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Service\PointBook;
 use App\Entity\Room;
 use App\Entity\RoomTask;
 use App\Entity\Task;
@@ -37,6 +38,7 @@ final class RoomController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         private readonly TaskHelpBook $taskHelpBook,
+        private readonly PointBook $pointBook,
     ) {
     }
 
@@ -168,6 +170,7 @@ final class RoomController extends AbstractController
 
         $this->entityManager->persist($log);
         $this->entityManager->flush();
+        $this->pointBook->award($user, $roomTask, $now);
 
         // Toast « Annuler » (voir templates/app.html.twig) plutôt qu'un simple message.
         $this->addFlash('undo', [
@@ -219,6 +222,7 @@ final class RoomController extends AbstractController
         $this->entityManager->remove($latest);
         $roomTask->setLastDoneAt($previous);
         $this->entityManager->flush();
+        $this->pointBook->revoke($roomTask, $latest->getDoneAt());
 
         $this->addFlash('success', sprintf('« %s » : action annulée.', $roomTask->getLabel()));
 
@@ -248,6 +252,7 @@ final class RoomController extends AbstractController
         }
 
         $roomTask->setFrequencyDays(max(1, (int) $request->request->get('frequencyDays', 7)));
+        $roomTask->setPoints(PointBook::clamp((int) $request->request->get('points', $roomTask->getPoints())));
         $roomTask->setLastDoneAt($lastDoneAt);
 
         // Le champ d'aide est absent (désactivé) quand la modale est ouverte depuis les paramètres.

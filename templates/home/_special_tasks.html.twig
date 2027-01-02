@@ -13,6 +13,7 @@
                                 data-update-url="{{ path('app_special_task_update', {id: task.id}) }}"
                                 data-task-name="{{ task.label }}"
                                 data-task-notes="{{ task.notes }}"
+                                data-task-points="{{ task.points }}"
                                 data-task-due="{{ task.dueDate ? task.dueDate|date('Y-m-d') : '' }}">
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                             </button>
@@ -23,7 +24,7 @@
                                 </button>
                             </form>
                         </div>
-                        <div class="task-label"><span class="sr-only">{{ status_label(task.status) }} : </span>{{ task.dueLabel }}</div>
+                        <div class="task-label"><span class="sr-only">{{ status_label(task.status) }} : </span>{{ task.dueLabel }} · {{ task.points }} pt{{ task.points > 1 ? 's' : '' }}</div>
                         {% if task.notes %}<div class="task-label special-notes">{{ task.notes }}</div>{% endif %}
                     </div>
                     <form method="post" action="{{ path('app_special_task_complete', {id: task.id}) }}">
