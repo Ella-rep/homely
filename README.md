@@ -9,6 +9,7 @@ Backend **Symfony 7.2 + API Platform 3 (PHP 8.4, PostgreSQL 16)**, frontend **Tw
 - **Ménage** : pièces et tâches récurrentes avec fréquence, statut (À jour / Bientôt / En retard), progression et libellé d'échéance. Validation d'une tâche en un tap (✓), avec toast « Annuler » pendant 15 minutes.
 - **Aides ménage** : ampoule sur une tâche = recette. Base commune fournie par le catalogue, modifiable par foyer (retour à la base possible). Bouton « À faire », puis « Fait » tant que la tâche validée est à jour.
 - **Tâches ponctuelles** : tâches uniques du foyer (notes, échéance optionnelle), affichées sur la page Ménage.
+- **Points** : chaque tâche vaut 1 à 3 points selon la pénibilité (réglable), une fois par jour ; classement du foyer sur l'Accueil (semaine et total).
 - **Mode vacances** : « Je pars » / « Je suis de retour » dans Paramètres, pour tout le foyer. Les jours d'absence ne comptent pas dans le vieillissement des tâches ; les échéances des tâches ponctuelles ne bougent pas.
 - **Courses** : liste partagée par rayons personnalisables (ajout, renommage, couleur, ordre, suppression), icônes/emojis par article, quantité libre, autocomplétion et raccourcis issus de l'historique, « Vider les cochés ».
 - **Foyers** : un utilisateur peut appartenir à plusieurs foyers, avec code d'invitation, foyer actif, quitter / supprimer.

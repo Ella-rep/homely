@@ -25,4 +25,6 @@
     sub: shop.checked > 0 ? shop.checked ~ ' déjà dans le panier' : "Ajoute ce qu'il manque",
     percent: shop.percent, ring_id: 'courses', sparkles: shop.pending == 0 and shop.checked > 0, href: path('app_shopping')
 } %}
+
+{% include 'home/_points_card.html.twig' %}
 {% endblock %}

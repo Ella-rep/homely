@@ -286,6 +286,7 @@
             title.textContent = 'Modifier « ' + btn.getAttribute('data-task-name') + ' »';
             nameInput.value = btn.getAttribute('data-task-name') || '';
             frequencyInput.value = btn.getAttribute('data-task-frequency') || '7';
+            document.getElementById('taskEditPoints').value = btn.getAttribute('data-task-points') || '1';
             lastDoneInput.value = btn.getAttribute('data-task-last-done') || '';
 
             // Aide : seulement depuis la page d'une pièce (le bouton porte data-task-help).
@@ -357,6 +358,7 @@
             document.getElementById('specialEditName').value = btn.getAttribute('data-task-name') || '';
             document.getElementById('specialEditNotes').value = btn.getAttribute('data-task-notes') || '';
             document.getElementById('specialEditDue').value = btn.getAttribute('data-task-due') || '';
+            document.getElementById('specialEditPoints').value = btn.getAttribute('data-task-points') || '1';
         });
     });
 })();

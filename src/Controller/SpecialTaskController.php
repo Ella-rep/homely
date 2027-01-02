@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Service\PointBook;
 use App\Entity\SpecialTask;
 use App\Entity\SpecialTaskLog;
 use App\Entity\User;
@@ -26,6 +27,7 @@ final class SpecialTaskController extends AbstractController
         private readonly CurrentFoyer $currentFoyer,
         private readonly EntityManagerInterface $entityManager,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
+        private readonly PointBook $pointBook,
     ) {
     }
 
@@ -59,6 +61,7 @@ final class SpecialTaskController extends AbstractController
         $task->setLabel($label);
         $task->setNotes($notes !== '' ? $notes : null);
         $task->setDueDate($dueDate);
+        $task->setPoints(PointBook::clamp((int) $request->request->get('points', $task->getPoints())));
 
         $this->entityManager->persist($task);
         $this->entityManager->flush();
@@ -97,6 +100,7 @@ final class SpecialTaskController extends AbstractController
         $task->setLabel($label);
         $task->setNotes($notes !== '' ? $notes : null);
         $task->setDueDate($dueDate);
+        $task->setPoints(PointBook::clamp((int) $request->request->get('points', $task->getPoints())));
         $this->entityManager->flush();
 
         $this->addFlash('success', sprintf('Tâche "%s" mise à jour.', $label));
@@ -124,6 +128,7 @@ final class SpecialTaskController extends AbstractController
 
         $this->entityManager->persist($log);
         $this->entityManager->flush();
+        $this->pointBook->award($user, $task, $now);
 
         return $this->redirectToRoute('app_menage');
     }

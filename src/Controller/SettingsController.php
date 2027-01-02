@@ -8,6 +8,7 @@ use App\Entity\RoomTask;
 use App\Entity\User;
 use App\Service\CurrentFoyer;
 use App\Service\RoomCatalog;
+use App\Service\PointBook;
 use App\Repository\RoomRepository;
 use App\Repository\RoomTaskRepository;
 use App\Repository\UserRepository;
@@ -190,6 +191,7 @@ final class SettingsController extends AbstractController
         }
 
         $task->setFrequencyDays($frequencyDays);
+        $task->setPoints(PointBook::clamp((int) $request->request->get('points', $task->getPoints())));
         $task->setLastDoneAt($lastDoneAt);
 
         $this->entityManager->flush();

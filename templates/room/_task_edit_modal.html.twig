@@ -9,6 +9,7 @@
         <label>Fréquence (jours)
             <input name="frequencyDays" id="taskEditFrequency" type="number" min="1" required>
         </label>
+        {% include 'partials/_points_field.html.twig' with {id: 'taskEditPoints'} %}
         <label>Dernier nettoyage
             <input name="lastDoneAt" id="taskEditLastDone" type="date">
         </label>

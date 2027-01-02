@@ -53,6 +53,15 @@ class Task
     #[Assert\Positive]
     private int $defaultFrequencyDays = 7;
 
+    /** Points proposés par défaut (1 à 3) quand la tâche est ajoutée à une pièce. */
+    #[ORM\Column(type: 'smallint', options: ['default' => 1])]
+    private int $defaultPoints = 1;
+
+    public function getDefaultPoints(): int
+    {
+        return $this->defaultPoints;
+    }
+
     /** Recette de base commune à tous les foyers ; surchargée par TaskHelp. */
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $defaultHelp = null;

@@ -8,6 +8,7 @@ use App\Entity\RoomType;
 use App\Entity\User;
 use App\Service\CurrentFoyer;
 use App\Service\Dirtiness;
+use App\Service\PointBook;
 use App\Repository\RoomRepository;
 use App\Repository\RoomTypeRepository;
 use App\Repository\SpecialTaskRepository;
@@ -37,9 +38,12 @@ final class HomeController extends AbstractController
     }
 
     #[Route('/', name: 'app_home', methods: ['GET'])]
-    public function home(): Response
+    public function home(PointBook $pointBook): Response
     {
-        return $this->render('home/index.html.twig', $this->menageData() + ['todayLabel' => $this->todayLabel()]);
+        return $this->render('home/index.html.twig', $this->menageData() + [
+            'todayLabel' => $this->todayLabel(),
+            'ranking' => $pointBook->ranking($this->currentFoyer()),
+        ]);
     }
 
     #[Route('/menage', name: 'app_menage', methods: ['GET'])]
