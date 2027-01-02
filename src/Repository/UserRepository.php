@@ -31,6 +31,12 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
+    public function countAdmins(): int
+    {
+        // Les rôles sont en JSON : filtrage en PHP, suffisant pour la taille de l'appli.
+        return \count(array_filter($this->findAll(), static fn (User $user) => $user->isAdmin()));
+    }
+
     public function findOneByEmail(string $email): ?User
     {
         return $this->findOneBy(['email' => strtolower($email)]);

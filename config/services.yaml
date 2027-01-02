@@ -3,6 +3,9 @@ parameters:
     env(COMPOSER_JSON): '%kernel.project_dir%/composer.json'
     app.version: '%env(string:key:version:json:file:resolve:COMPOSER_JSON)%'
 
+    # Expéditeur des e-mails (surchargé par MAILER_FROM dans .env.local).
+    env(MAILER_FROM): 'no-reply@homely.app'
+
 services:
     _defaults:
         autowire: true
@@ -24,6 +27,11 @@ services:
             $vapidPublicKey: '%env(VAPID_PUBLIC_KEY)%'
             $vapidPrivateKey: '%env(VAPID_PRIVATE_KEY)%'
             $vapidSubject: '%env(VAPID_SUBJECT)%'
+
+    App\Service\PasswordReset:
+        arguments:
+            $defaultUri: '%env(DEFAULT_URI)%'
+            $mailerFrom: '%env(MAILER_FROM)%'
 
     App\Controller\SettingsController:
         arguments:

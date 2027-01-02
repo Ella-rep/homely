@@ -2112,3 +2112,12 @@ img.emoji { display: inline-block; vertical-align: middle; object-fit: contain; 
     transform: scale(0.94);
 }
 
+
+/* ---------- Comptes et administration ---------- */
+.account-form { gap: 10px; margin-bottom: 12px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.admin-row { flex-wrap: wrap; }
+.admin-row .member-info { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; justify-content: flex-end; }
+.admin-actions .btn { padding: 7px 12px; font-size: 12.5px; }
+.pager { display: flex; justify-content: space-between; gap: 10px; }

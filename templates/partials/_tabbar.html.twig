@@ -3,7 +3,7 @@
     {% set active = 'home' %}
 {% elseif route starts with 'app_shopping' %}
     {% set active = 'shopping' %}
-{% elseif route starts with 'app_settings' %}
+{% elseif route starts with 'app_settings' or route starts with 'app_admin' %}
     {% set active = 'settings' %}
 {% elseif route starts with 'app_foyer' %}
     {% set active = '' %}

@@ -29,6 +29,9 @@ services:
       DATABASE_VERSION: ${DATABASE_VERSION:-16.0.0}
       DEFAULT_URI: ${DEFAULT_URI:-http://localhost:8080}
       CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-'^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$'}
+      BREVO_SMTP_LOGIN: ${BREVO_SMTP_LOGIN:-}
+      BREVO_SMTP_KEY: ${BREVO_SMTP_KEY:-}
+      MAILER_FROM: ${MAILER_FROM:-no-reply@running-dashboard.app}
       
     volumes:
       - ./:/app:rw
